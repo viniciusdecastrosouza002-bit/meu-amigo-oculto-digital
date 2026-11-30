@@ -7,57 +7,60 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meu Amigo Oculto Digital</title>
+<!-- const VERSAO='3.0' -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: festivo, caloroso, simples de usar no celular
    IDEA: um embrulho de presente — cada revelação é abrir um pacote
    PICTURE: caixa de presente com laço que se abre ao revelar
-   COLOUR and TYPE: vermelho-natal dominante, verde-pinheiro de apoio, dourado de acento; Baloo 2 + Nunito
-   LAYOUT: abas em etapas (Participantes → Sorteio → Revelar), uma coluna calma */
+   COLOUR and TYPE: vermelho-natal, verde-pinheiro, dourado; Baloo 2 + Nunito
+   LAYOUT: abas em etapas (Participantes → Sorteio → Revelar), uma coluna */
 :root{color-scheme:light dark;--red:#c8102e;--gold:#e9b23a;
 --bg:#fff6ef;--card:#ffffff;--ink:#2b1416;--mute:#7a5a57;--red2:#9e0c24;--green:#1f6b45;--line:#f0d9cf}
 @media (prefers-color-scheme:dark){:root{--bg:#1a0f10;--card:#2a1719;--ink:#fbeee6;--mute:#c9aaa4;--red2:#e33a52;--green:#2f8a5c;--line:#43272a}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:hidden}
 header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0;position:relative;overflow:hidden}
-header::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,#ffffff22 0 2px,transparent 3px) 0 0/34px 34px;pointer-events:none}
-h1{font:800 clamp(30px,6vw,46px)/1.05 "Baloo 2",sans-serif;margin:0;text-wrap:balance}
+header::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 85% 20%,rgba(255,255,255,.13) 0 2px,transparent 3px) 0 0/34px 34px;pointer-events:none}
+h1{font:800 clamp(30px,6vw,46px)/1.05 "Baloo 2",sans-serif;margin:0}
 .sub{margin:4px 0 16px;opacity:.9}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{font:700 16px "Baloo 2";border:0;border-radius:14px 14px 0 0;padding:10px 18px;min-height:44px;background:#ffffff26;color:#fff;cursor:pointer}
+nav{display:flex;gap:6px;flex-wrap:wrap;position:relative;z-index:1}
+nav button{font:700 16px "Baloo 2",sans-serif;border:0;border-radius:14px 14px 0 0;padding:10px 18px;min-height:44px;background:rgba(255,255,255,.15);color:#fff;cursor:pointer}
 nav button[aria-selected=true]{background:var(--bg);color:var(--red2)}
 main{max-width:720px;margin:0 auto;padding:24px max(5vw,16px) 60px}
-[hidden]{display:none!important}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px #8a1a2a12}
-h2{font:700 24px/1.15 "Baloo 2";margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(138,26,42,.07)}
+h2{font:700 24px/1.15 "Baloo 2",sans-serif;margin:0 0 10px}
 label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
-input,textarea,select{width:100%;font:16px Nunito;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input,textarea,select{width:100%;font:16px Nunito,sans-serif;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 160px}
-.btn{font:700 17px "Baloo 2";border:0;border-radius:14px;padding:10px 20px;min-height:46px;cursor:pointer;background:var(--red);color:#fff}
+.btn{font:700 17px "Baloo 2",sans-serif;border:0;border-radius:14px;padding:10px 20px;min-height:46px;cursor:pointer;background:var(--red);color:#fff;-webkit-appearance:none;appearance:none}
 .btn.alt{background:var(--green)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--red2);font-weight:700;margin:8px 0 0;font-size:14px}
 ul.people{list-style:none;padding:0;margin:12px 0 0}
 ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 18px "Baloo 2";color:#fff}
-.who{flex:1}.who b{display:block}.who small{color:var(--mute);display:block;overflow-wrap:anywhere}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 18px "Baloo 2",sans-serif;color:#fff}
+.who{flex:1}.who b{display:block}.who small{color:var(--mute);display:block;word-break:break-word}
 .x{border:0;background:none;color:var(--mute);font-size:22px;width:44px;height:44px;cursor:pointer;border-radius:10px}
-.empty{color:var(--mute);text-align:center;padding:18px 0}
+.empty{color:var(--mute);text-align:center;padding:18px 0;display:block!important}
 .note{color:var(--mute);font-size:14px}
 .pill{display:inline-block;background:var(--gold);color:#3a2300;font-weight:700;border-radius:99px;padding:2px 12px;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.pick{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 10px;cursor:pointer;font:700 16px Nunito;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px}
+.pick{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 10px;cursor:pointer;font:700 16px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px}
 .pick.done{opacity:.55}.pick small{font-weight:400;color:var(--mute);font-size:13px}
 .stage{text-align:center}
-.gift{width:min(260px,70vw);margin:10px auto;cursor:pointer;display:block;background:none;border:0;padding:0}
-.gift svg{overflow:visible}.lid{transform-box:fill-box;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 100%}
-.open .lid{transform:translateY(-70px) rotate(-14deg)}
-.reveal{font:800 clamp(30px,8vw,44px)/1.05 "Baloo 2";color:var(--red2);margin:6px 0}
-.wish{background:var(--bg);border-radius:12px;padding:12px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
-.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
-.dlg[hidden]{display:none}.dlg .card{max-width:420px;width:100%}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
+.gift{width:240px;max-width:70vw;margin:44px auto 10px;cursor:pointer;display:block;background:none;border:0;padding:0}
+.gift svg{overflow:visible;display:block;width:100%}
+.lid{transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-origin:100px 84px}
+.open .lid{transform:translateY(-34px) rotate(-12deg)}
+.reveal{font:800 clamp(30px,8vw,44px)/1.05 "Baloo 2",sans-serif;color:var(--red2);margin:6px 0}
+.wish{background:var(--bg);border-radius:12px;padding:12px;text-align:left;white-space:pre-wrap;word-break:break-word}
+.dlg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg .card{max-width:420px;width:100%}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;max-width:90vw}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.lid{transition:none}}
 </style>
@@ -65,12 +68,11 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
 <body>
 <header>
   <h1>Meu Amigo Oculto Digital</h1>
-  <p class="sub" id="sub">Cadastre a turma, sorteie e mande um único link para o grupo.</p>
-  <nav role="tablist" style="align-items:flex-end">
-    <button role="tab" data-t="part" aria-selected="true">1. Participantes</button>
-    <button role="tab" data-t="sort" aria-selected="false">2. Sorteio</button>
-    <button role="tab" data-t="rev" aria-selected="false">3. Enviar link</button>
-    <button data-sair="1" style="margin-left:auto;background:transparent;font-size:14px">Sair</button>
+  <p class="sub">Cadastre a turma, sorteie e cada um descobre em segredo quem tirou.</p>
+  <nav role="tablist">
+    <button type="button" role="tab" data-t="part" aria-selected="true">1. Participantes</button>
+    <button type="button" role="tab" data-t="sort" aria-selected="false">2. Sorteio</button>
+    <button type="button" role="tab" data-t="rev" aria-selected="false">3. Revelar</button>
   </nav>
 </header>
 <main>
@@ -80,21 +82,17 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
     <div class="row">
       <div><label for="evNome">Nome do grupo</label><input id="evNome" placeholder="Ex.: Família Souza 2026"></div>
       <div><label for="evData">Data do amigo oculto</label><input id="evData" type="date"></div>
-      <div><label for="evValor">Valor sugerido (R$)</label><input id="evValor" inputmode="decimal" placeholder="R$ 50,00"></div>
+      <div><label for="evValor">Valor sugerido</label><input id="evValor" inputmode="decimal" placeholder="R$ 50,00"></div>
     </div>
   </div>
   <div class="card">
     <h2>Participantes <span class="pill" id="cnt">0</span></h2>
-    <form id="fAdd" novalidate>
-      <label for="pNome">Nome</label>
-      <input id="pNome" maxlength="40" placeholder="Nome do participante">
-      <label for="pPin">Senha secreta da pessoa (4 a 6 números)</label>
-      <input id="pPin" inputmode="numeric" maxlength="6" placeholder="Ex.: 4 últimos dígitos do celular dela">
-      <label for="pWish">Lista de desejos (opcional)</label>
-      <textarea id="pWish" rows="2" maxlength="300" placeholder="Ex.: livro, caneca, chocolate amargo…"></textarea>
-      <p class="note" id="addErr" style="color:var(--red2);font-weight:700;margin:8px 0 0"></p>
-      <div class="row" style="margin-top:12px"><button class="btn" type="submit">Adicionar participante</button></div>
-    </form>
+    <label for="pNome">Nome</label>
+    <input id="pNome" maxlength="40" placeholder="Nome do participante" enterkeyhint="next">
+    <label for="pWish">Lista de desejos (opcional)</label>
+    <textarea id="pWish" rows="2" maxlength="300" placeholder="Ex.: livro, caneca, chocolate amargo…"></textarea>
+    <p class="err" id="addErr"></p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="btnAdd" type="button">Adicionar participante</button></div>
     <ul class="people" id="lista"></ul>
   </div>
 </section>
@@ -118,70 +116,18 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
 </section>
 
 <section id="rev" hidden>
-  <div class="card stage">
-    <h2>Pronto para o grupo!</h2>
-    <p class="note">Um link só para todos. Cada pessoa toca no próprio nome e digita a senha dela para ver quem tirou.</p>
-    <div class="row" style="margin-top:12px"><button class="btn alt" id="btnGrupo" type="button">Copiar mensagem com o link</button></div>
-    <textarea id="manual" rows="5" hidden readonly style="margin-top:12px"></textarea>
-    <p class="note" style="margin-top:14px">Combine as senhas antes: avise que é, por exemplo, os 4 últimos dígitos do celular de cada um.</p>
-    <div class="row" style="margin-top:8px"><button class="btn ghost" id="btnReset" type="button">Refazer sorteio</button></div>
-  </div>
-</section>
-
-<section id="fora" hidden>
-  <div class="card stage">
-    <svg viewBox="0 0 200 150" style="width:min(200px,55vw);display:block;margin:0 auto 6px" aria-hidden="true">
-      <rect x="40" y="62" width="120" height="82" rx="10" fill="#c8102e"/>
-      <rect x="40" y="62" width="120" height="14" fill="#00000022"/>
-      <rect x="92" y="62" width="16" height="82" fill="#e9b23a"/>
-      <rect x="32" y="42" width="136" height="26" rx="7" fill="#e3263f"/>
-      <rect x="92" y="42" width="16" height="26" fill="#f5c656"/>
-      <path d="M100 42c-24-30-50-18-36-4 7 7 24 6 36 4zm0 0c24-30 50-18 36-4-7 7-24 6-36 4z" fill="#e9b23a"/>
-      <circle cx="100" cy="40" r="7" fill="#c98f16"/>
-    </svg>
-    <h2>Bem-vindo ao amigo oculto!</h2>
-    <p class="note">O sorteio é feito pelo organizador. Cada participante vê só quem tirou, com a própria senha.</p>
-  </div>
-  <div class="card">
-    <h2>Sou participante</h2>
-    <p class="note">Abra o link que o organizador mandou no grupo. Se o link não abriu direto, cole-o aqui:</p>
-    <input id="colaLink" placeholder="Cole aqui o link do grupo" autocomplete="off">
-    <div class="row" style="margin-top:12px"><button class="btn alt" id="btnCola" type="button">Ver meu amigo oculto</button></div>
-  </div>
-  <div class="card">
-    <h2>Como funciona</h2>
-    <ul class="people">
-      <li><span class="av" style="background:#c8102e">1</span><span class="who"><b>O organizador cadastra e sorteia</b><small>Cada pessoa recebe uma senha, como os 4 últimos dígitos do celular.</small></span></li>
-      <li><span class="av" style="background:#1f6b45">2</span><span class="who"><b>Um link vai para o grupo</b><small>O mesmo link para todos.</small></span></li>
-      <li><span class="av" style="background:#c98f16">3</span><span class="who"><b>Cada um abre o próprio presente</b><small>Toca no nome, digita a senha e vê quem tirou. Shhh!</small></span></li>
-    </ul>
-  </div>
-  <div class="row"><button class="btn ghost" id="btnOrg" type="button">🔒 Entrar como organizador</button></div>
-</section>
-
-<section id="lock" hidden>
-  <form class="card" id="lockForm">
-    <h2 id="lockT">Área do organizador</h2>
-    <p class="note" id="lockMsg"></p>
-    <label for="lockIn">Senha do organizador</label>
-    <input id="lockIn" type="password" autocomplete="off" minlength="4">
-    <p class="note" id="lockErr"></p>
-    <div class="row"><button class="btn ghost" id="lockVoltar" type="button">Voltar</button><button class="btn" type="submit">Entrar</button></div>
-  </form>
-</section>
-
-<section id="ver" hidden>
-  <div class="card" id="codeBox">
-    <h2 id="grpT">Quem é você?</h2>
-    <p class="note" id="grpInfo"></p>
+  <div class="card" id="revList">
+    <h2>Quem é você?</h2>
+    <p class="note">Passe o celular: cada pessoa toca no próprio nome, vê o amigo e esconde de novo.</p>
     <div class="grid" id="picks"></div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" id="btnReset" type="button">Refazer sorteio</button></div>
   </div>
   <div class="card stage" id="revBox" hidden>
     <p class="note" id="revOla"></p>
-    <button class="gift" id="gift" aria-label="Abrir presente">
+    <button class="gift" id="gift" type="button" aria-label="Abrir presente">
       <svg viewBox="0 0 200 190">
         <rect x="22" y="78" width="156" height="104" rx="10" fill="#c8102e"/>
-        <rect x="22" y="78" width="156" height="18" fill="#00000022"/>
+        <rect x="22" y="78" width="156" height="18" fill="rgba(0,0,0,.13)"/>
         <rect x="90" y="78" width="20" height="104" fill="#e9b23a"/>
         <g class="lid">
           <rect x="12" y="52" width="176" height="32" rx="8" fill="#e3263f"/>
@@ -197,197 +143,137 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
       <p class="reveal" id="revNome"></p>
       <p class="note" id="revInfo"></p>
       <div class="wish" id="revWish"></div>
-      <p class="note">Guarde segredo! 🤫</p>
     </div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" id="btnSair" type="button">Esconder e voltar</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="btnHide" type="button">Já vi, esconder</button></div>
   </div>
 </section>
-<p class="note" style="text-align:center" id="rodape">A lista do organizador fica salva só neste aparelho.</p>
-<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão <span id="ver_n">2.2</span></p>
+<p class="note" style="text-align:center">Os dados ficam salvos só neste aparelho.</p>
+<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão <span id="ver_n">3.0</span></p>
 </main>
 
-<div class="dlg" id="pinDlg" hidden><form class="card" id="pinForm"><h2 id="pinT"></h2><label for="pinIn">Digite sua senha</label>
-<input id="pinIn" inputmode="numeric" maxlength="6" autocomplete="off"><p class="note" id="pinErr"></p>
-<div class="row"><button class="btn ghost" id="pinNo" type="button">Cancelar</button><button class="btn" type="submit">Ver meu amigo</button></div></form></div>
 <div class="dlg" id="dlg" hidden><div class="card"><h2 id="dlgT"></h2><p id="dlgM"></p>
 <div class="row"><button class="btn ghost" id="dlgNo" type="button">Cancelar</button><button class="btn" id="dlgYes" type="button">Confirmar</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
-{
-const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cores=['#c8102e','#1f6b45','#c98f16','#7a2e8e','#1d5fa8','#d1572b'];
-const URL_APP=location.origin+location.pathname;
-const K='amigoOcultoDigital3';
-let S={ev:{nome:'',data:'',valor:''},p:[],r:[],res:null};
-try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.p)S=Object.assign(S,v)}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-const byId=id=>S.p.find(x=>x.id===id);
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400)};
-let dlgCb=null;
-const ask=(t,m,cb)=>{$('dlgT').textContent=t;$('dlgM').textContent=m;dlgCb=cb;$('dlg').hidden=false};
-$('dlgNo').onclick=()=>{$('dlg').hidden=true};
-$('dlgYes').onclick=()=>{$('dlg').hidden=true;dlgCb&&dlgCb()};
+(function(){
+var VERSAO='3.0';
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var cores=['#c8102e','#1f6b45','#c98f16','#7a2e8e','#1d5fa8','#d1572b'];
+var K='amigoOcultoDigital';
+var S={ev:{nome:'',data:'',valor:''},p:[],r:[],res:null,visto:[]};
+try{var v=JSON.parse(localStorage.getItem(K));if(v&&v.p){for(var k in v)S[k]=v[k];S.ev=S.ev||{};S.r=S.r||[];S.visto=S.visto||[]}}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function byId(id){for(var i=0;i<S.p.length;i++)if(S.p[i].id===id)return S.p[i];return null}
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';clearTimeout(tt);tt=setTimeout(function(){t.className='toast'},2400)}
+var dlgCb=null;
+function ask(t,m,cb){$('dlgT').textContent=t;$('dlgM').textContent=m;dlgCb=cb;$('dlg').hidden=false}
+$('dlgNo').onclick=function(){$('dlg').hidden=true};
+$('dlgYes').onclick=function(){$('dlg').hidden=true;if(dlgCb)dlgCb()};
 
-/* o link guarda os resultados cifrados pela senha de cada um */
-function mix(bytes,seed){let x=seed>>>0||1;return bytes.map(b=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return b^(x&255)})}
-const hx=a=>a.map(b=>b.toString(16).padStart(2,'0')).join('');
-const unhx=h=>h.match(/../g).map(x=>parseInt(x,16));
-const fnv=t=>{let h=2166136261;for(const c of new TextEncoder().encode(t)){h^=c;h=Math.imul(h,16777619)>>>0}return h};
-const tb=o=>[...new TextEncoder().encode(JSON.stringify(o))];
-const fb=a=>JSON.parse(new TextDecoder().decode(new Uint8Array(a)));
-const salt=()=>hx([...crypto.getRandomValues(new Uint8Array(4))]);
-function montarLink(){
-  const sl=salt();
-  const l=S.p.map(p=>{const a=byId(S.res[p.id]);return[p.nome,hx(mix(tb({ok:1,a:a.nome,w:a.wish}),fnv(sl+'|'+p.nome+'|'+p.pin)))]});
-  return 'ag'+hx(mix(tb({s:sl,e:S.ev.nome,d:S.ev.data,v:S.ev.valor,l}),0x5eed1234));
-}
-function lerLink(h){try{if(!/^ag([0-9a-f]{2})+$/.test(h))return null;return fb(mix(unhx(h.slice(2)),0x5eed1234))}catch(e){return null}}
-function abrir(G,i,pin){try{const r=fb(mix(unhx(G.l[i][1]),fnv(G.s+'|'+G.l[i][0]+'|'+pin)));return r&&r.ok?r:null}catch(e){return null}}
+function num(v){v=String(v==null?'':v).replace(/[^0-9,.]/g,'');if(v.indexOf(',')>=0)v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');var n=parseFloat(v);return isFinite(n)?n:null}
+function moeda(v){var n=num(v);if(n==null)return String(v);try{return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}catch(e){return 'R$ '+n.toFixed(2).replace('.',',')}}
+function fmtData(d){if(!d)return'';var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
 
+var navBtns=document.querySelectorAll('nav button');
 function tab(t){
-  document.querySelectorAll('nav button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  ['part','sort','rev','ver','fora','lock'].forEach(s=>$(s).hidden=s!==t);
-  const pub=['ver','fora','lock'].includes(t);document.querySelector('nav').hidden=pub;$('rodape').hidden=pub;
-  $('sub').hidden=t==='fora'||t==='lock';$('sub').textContent=t==='ver'?'Toque no seu nome e digite sua senha. Só você vê quem tirou.':'Cadastre a turma, sorteie e mande um único link para o grupo.';
+  for(var i=0;i<navBtns.length;i++)navBtns[i].setAttribute('aria-selected',navBtns[i].getAttribute('data-t')===t?'true':'false');
+  ['part','sort','rev'].forEach(function(s){$(s).hidden=s!==t});
+  if(t==='rev')closeReveal();
+  window.scrollTo(0,0);
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.sair){liberado=false;irPara('');return}if(liberado)tab(b.dataset.t)});
-const irPara=h=>{try{history.replaceState(null,'',location.pathname+(h?'#'+h:''))}catch(x){}inicio()};
+for(var i=0;i<navBtns.length;i++)navBtns[i].onclick=function(){tab(this.getAttribute('data-t'))};
 
-$('evValor').addEventListener('blur',e=>{const n=num(e.target.value);if(n!=null){e.target.value=moeda(n);S.ev.valor=String(n);save()}});
-['evNome','evData','evValor'].forEach((id,i)=>{const k=['nome','data','valor'][i];$(id).value=k==='valor'&&S.ev[k]?moeda(S.ev[k]):S.ev[k]||'';$(id).oninput=e=>{S.ev[k]=e.target.value;if(S.res){S.res=null;toast('Dados mudaram: refaça o sorteio')}save();render()}});
+$('evNome').value=S.ev.nome||'';$('evData').value=S.ev.data||'';$('evValor').value=S.ev.valor?moeda(S.ev.valor):'';
+$('evNome').oninput=function(){S.ev.nome=this.value;save()};
+$('evData').onchange=$('evData').oninput=function(){S.ev.data=this.value;save()};
+$('evValor').onblur=function(){var n=num(this.value);if(n!=null){this.value=moeda(n);S.ev.valor=String(n)}else{S.ev.valor=''}save()};
 
-const num=v=>{v=String(v==null?'':v).replace(/[^0-9,.]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');const n=parseFloat(v);return isFinite(n)?n:null};
-const moeda=v=>{const n=num(v);return n==null?String(v):n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
-const fmtData=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`};
 function render(){
   $('cnt').textContent=S.p.length;
-  $('lista').innerHTML=S.p.length?S.p.map((p,i)=>`<li><span class="av" style="background:${cores[i%cores.length]}">${esc(p.nome[0].toUpperCase())}</span><span class="who"><b>${esc(p.nome)}</b><small>Senha: ${esc(p.pin||'—')} · ${p.wish?esc(p.wish):'Sem lista de desejos'}</small></span><button class="x" data-del="${esc(p.id)}" aria-label="Remover ${esc(p.nome)}">×</button></li>`).join(''):'<li class="empty">Ninguém ainda. Adicione o primeiro participante.</li>';
-  const opts=S.p.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
+  $('lista').innerHTML=S.p.length?S.p.map(function(p,i){return '<li><span class="av" style="background:'+cores[i%cores.length]+'">'+esc(p.nome.charAt(0).toUpperCase())+'</span><span class="who"><b>'+esc(p.nome)+'</b><small>'+(p.wish?esc(p.wish):'Sem lista de desejos')+'</small></span><button type="button" class="x" data-del="'+esc(p.id)+'" aria-label="Remover">×</button></li>'}).join(''):'<li class="empty">Ninguém ainda. Adicione o primeiro participante.</li>';
+  var opts=S.p.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.nome)+'</option>'}).join('');
   $('rA').innerHTML=opts;$('rB').innerHTML=opts;
-  $('restr').innerHTML=S.r.map((r,i)=>{const a=byId(r[0]),b=byId(r[1]);return a&&b?`<li><span class="who"><b>${esc(a.nome)} não tira ${esc(b.nome)}</b></span><button class="x" data-dr="${i}" aria-label="Remover restrição">×</button></li>`:''}).join('');
-  const ok=S.p.length>=3;
+  $('restr').innerHTML=S.r.map(function(r,i){var a=byId(r[0]),b=byId(r[1]);return a&&b?'<li><span class="who"><b>'+esc(a.nome)+' não tira '+esc(b.nome)+'</b></span><button type="button" class="x" data-dr="'+i+'" aria-label="Remover restrição">×</button></li>':''}).join('');
+  var ok=S.p.length>=3;
   $('btnSort').disabled=!ok;
-  $('sortMsg').textContent=S.res?'Sorteio feito! Vá para "Enviar link".':ok?`${S.p.length} participantes prontos.`:'Mínimo de 3 participantes.';
+  $('sortMsg').textContent=S.res?'Sorteio já feito! Vá para "Revelar".':ok?S.p.length+' participantes prontos.':'Mínimo de 3 participantes.';
   $('btnSort').textContent=S.res?'Sortear de novo':'Sortear agora';
-  $('btnReset').hidden=!S.res;$('btnGrupo').disabled=!S.res;
+  $('picks').innerHTML=S.res?S.p.map(function(p,i){var vis=S.visto.indexOf(p.id)>=0;return '<button type="button" class="pick'+(vis?' done':'')+'" data-pk="'+esc(p.id)+'"><span class="av" style="background:'+cores[i%cores.length]+'">'+esc(p.nome.charAt(0).toUpperCase())+'</span>'+esc(p.nome)+'<small>'+(vis?'Já viu':'Toque para ver')+'</small></button>'}).join(''):'<p class="empty">Faça o sorteio primeiro.</p>';
+  $('btnReset').hidden=!S.res;
 }
 
-$('fAdd').onsubmit=e=>{
-  e.preventDefault();const erro=m=>{$('addErr').textContent=m;toast(m)};
-  const n=$('pNome').value.trim().replace(/\s+/g,' ');
-  const pin=$('pPin').value.replace(/\D/g,'');
-  if(!n){erro('Digite o nome do participante.');return $('pNome').focus()}
-  if(S.p.some(p=>p.nome.toLowerCase()===n.toLowerCase())){erro('Esse nome já está na lista.');return $('pNome').focus()}
-  if(pin.length<4||pin.length>6){erro('A senha deve ter de 4 a 6 números (ex.: 4 últimos dígitos do celular).');return $('pPin').focus()}
+function adicionar(){
+  var n=$('pNome').value.replace(/\s+/g,' ').trim();
+  if(!n){$('addErr').textContent='Digite o nome do participante.';$('pNome').focus();return}
+  for(var i=0;i<S.p.length;i++)if(S.p[i].nome.toLowerCase()===n.toLowerCase()){$('addErr').textContent='Esse nome já está na lista.';$('pNome').focus();return}
   $('addErr').textContent='';
-  S.p.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:n,pin,wish:$('pWish').value.trim()});
-  if(S.res){S.res=null;toast('Lista mudou: refaça o sorteio')}else toast(`${n} adicionado(a) ✓`);
-  $('pNome').value='';$('pPin').value='';$('pWish').value='';$('pNome').focus();save();render();
-};
-$('pPin').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v});
-$('lista').onclick=e=>{const id=e.target.dataset.del;if(!id)return;
-  S.p=S.p.filter(p=>p.id!==id);S.r=S.r.filter(r=>!r.includes(id));S.res=null;save();render()};
-$('addR').onclick=()=>{const a=$('rA').value,b=$('rB').value;
-  if(!a||!b||a===b)return toast('Escolha duas pessoas diferentes');
-  if(!S.r.some(r=>r[0]===a&&r[1]===b))S.r.push([a,b]);S.res=null;save();render()};
-$('restr').onclick=e=>{const i=e.target.dataset.dr;if(i==null)return;S.r.splice(+i,1);save();render()};
+  S.p.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:n,wish:$('pWish').value.trim()});
+  if(S.res){S.res=null;S.visto=[];toast('Lista mudou: refaça o sorteio')}else toast(n+' adicionado(a) ✓');
+  $('pNome').value='';$('pWish').value='';$('pNome').focus();save();render();
+}
+$('btnAdd').onclick=adicionar;
+$('pNome').onkeydown=function(e){if(e.key==='Enter'||e.keyCode===13){e.preventDefault();adicionar()}};
+
+$('lista').onclick=function(e){var b=e.target.closest('[data-del]');if(!b)return;var id=b.getAttribute('data-del');
+  S.p=S.p.filter(function(p){return p.id!==id});S.r=S.r.filter(function(r){return r.indexOf(id)<0});if(S.res){S.res=null;S.visto=[]}save();render()};
+$('addR').onclick=function(){var a=$('rA').value,b=$('rB').value;
+  if(!a||!b||a===b){toast('Escolha duas pessoas diferentes');return}
+  if(!S.r.some(function(r){return r[0]===a&&r[1]===b}))S.r.push([a,b]);save();render()};
+$('restr').onclick=function(e){var b=e.target.closest('[data-dr]');if(!b)return;S.r.splice(+b.getAttribute('data-dr'),1);save();render()};
 
 function sortear(){
-  const ids=S.p.map(p=>p.id);
-  const proib=(a,b)=>a===b||S.r.some(r=>r[0]===a&&r[1]===b);
-  for(let t=0;t<5000;t++){
-    const o=[...ids];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
-    let ok=true;const m={};
-    for(let i=0;i<o.length;i++){const a=o[i],b=o[(i+1)%o.length];if(proib(a,b)){ok=false;break}m[a]=b}
+  var ids=S.p.map(function(p){return p.id});
+  function proib(a,b){return a===b||S.r.some(function(r){return r[0]===a&&r[1]===b})}
+  for(var t=0;t<5000;t++){
+    var o=ids.slice();for(var i=o.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=o[i];o[i]=o[j];o[j]=x}
+    var ok=true,m={};
+    for(var k=0;k<o.length;k++){var a=o[k],b=o[(k+1)%o.length];if(proib(a,b)){ok=false;break}m[a]=b}
     if(ok)return m;
   }
   return null;
 }
-$('btnSort').onclick=()=>{
-  const go=()=>{const m=sortear();if(!m)return toast('Restrições demais: não foi possível sortear');
-    S.res=m;save();render();toast('Sorteio feito! 🎁');tab('rev')};
-  S.res?ask('Sortear de novo?','O link antigo vai continuar mostrando o sorteio antigo. Você precisará mandar o link novo ao grupo.',go):go();
+$('btnSort').onclick=function(){
+  function go(){var m=sortear();if(!m){toast('Restrições demais: não foi possível sortear');return}
+    S.res=m;S.visto=[];save();render();toast('Sorteio feito! 🎁');tab('rev')}
+  if(S.res)ask('Sortear de novo?','O sorteio atual será apagado e todos precisarão ver de novo.',go);else go();
 };
-$('btnReset').onclick=()=>ask('Refazer sorteio?','O link já enviado ficará desatualizado.',()=>{S.res=null;save();render();tab('sort')});
+$('btnReset').onclick=function(){ask('Refazer sorteio?','Todos os resultados atuais serão perdidos.',function(){S.res=null;S.visto=[];save();render();tab('sort')})};
 
-async function copiar(txt){
-  $('manual').value=txt;$('manual').hidden=false;
-  try{await navigator.clipboard.writeText(txt);return true}
-  catch(e){$('manual').focus();$('manual').select();toast('Selecione e copie o texto da caixa abaixo');return false}
-}
-$('btnGrupo').onclick=async()=>{
-  if(S.p.some(p=>!p.pin))return toast('Cadastre a senha de todos os participantes');
-  const t=`🎁 Amigo Oculto${S.ev.nome?' – '+S.ev.nome:''}\nO sorteio foi feito! Abra o link, toque no seu nome e digite sua senha.`+(S.ev.data?`\n📅 Data do amigo oculto: ${fmtData(S.ev.data)}`:'')+(S.ev.valor?`\n💰 Valor sugerido: ${moeda(S.ev.valor)}`:'')+`\n\n${URL_APP}#${montarLink()}`;
-  if(await copiar(t))toast('Copiado! Cole no grupo');
-};
-
-/* tela de quem recebeu o link */
-function mostrar(r){
-  tab('ver');$('codeBox').hidden=true;$('revBox').hidden=false;
-  $('gift').classList.remove('open');$('revOut').hidden=true;$('tapHint').hidden=false;
-  $('revOla').textContent=`Olá, ${r.g||'amigo'}! Seu presente está aqui.`;
-  $('revNome').textContent=r.a||'';
-  const info=[];if(r.v)info.push(`Valor sugerido: ${moeda(r.v)}`);if(r.d)info.push(`Amigo oculto em ${fmtData(r.d)}`);
+var atual=null;
+$('picks').onclick=function(e){var b=e.target.closest('[data-pk]');if(!b)return;var p=byId(b.getAttribute('data-pk'));
+  ask('Você é '+p.nome+'?',S.visto.indexOf(p.id)>=0?'Esta pessoa já viu o resultado. Abrir de novo?':'Confirme que só você está olhando a tela.',function(){openReveal(p)})};
+function openReveal(p){
+  atual=p;var a=byId(S.res[p.id]);
+  $('revList').hidden=true;$('revBox').hidden=false;$('gift').className='gift';
+  $('revOut').hidden=true;$('tapHint').hidden=false;
+  $('revOla').textContent='Olá, '+p.nome+'! Seu presente está aqui.';
+  $('revNome').textContent=a.nome;
+  var info=[];if(S.ev.valor)info.push('Valor sugerido: '+moeda(S.ev.valor));if(S.ev.data)info.push('Amigo oculto em '+fmtData(S.ev.data));
   $('revInfo').textContent=info.join(' · ');
-  $('revWish').textContent=r.w?'Lista de desejos: '+r.w:'Essa pessoa não deixou lista de desejos. Capriche na criatividade!';
+  $('revWish').textContent=a.wish?'Lista de desejos: '+a.wish:'Essa pessoa não deixou lista de desejos. Capriche na criatividade!';
+  window.scrollTo(0,0);
 }
-$('gift').onclick=()=>{$('gift').classList.add('open');setTimeout(()=>{$('revOut').hidden=false;$('tapHint').hidden=true},350)};
-let G=null,sel=-1;
-function mostrarGrupo(g){
-  G=g;tab('ver');$('codeBox').hidden=false;$('revBox').hidden=true;
-  $('grpT').textContent=g.e?`${g.e}: quem é você?`:'Quem é você?';
-  const info=[];if(g.d)info.push(`Amigo oculto em ${fmtData(g.d)}`);if(g.v)info.push(`Valor sugerido: ${moeda(g.v)}`);
-  $('grpInfo').textContent=info.join(' · ');
-  $('picks').innerHTML=g.l.map((x,i)=>`<button class="pick" data-i="${i}" type="button"><span class="av" style="background:${cores[i%cores.length]}">${esc(String(x[0])[0].toUpperCase())}</span>${esc(x[0])}</button>`).join('');
-}
-$('picks').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;
-  $('pinT').textContent=`Olá, ${G.l[sel][0]}!`;$('pinIn').value='';$('pinErr').textContent='';$('pinDlg').hidden=false;$('pinIn').focus()};
-$('pinNo').onclick=()=>{$('pinDlg').hidden=true};
-$('pinForm').onsubmit=e=>{e.preventDefault();const r=abrir(G,sel,$('pinIn').value.trim());
-  if(!r){$('pinErr').textContent='Senha incorreta. Tente de novo.';return}
-  $('pinDlg').hidden=true;mostrar({g:G.l[sel][0],a:r.a,w:r.w,v:G.v,d:G.d})};
-$('btnSair').onclick=()=>{$('revNome').textContent='';G?mostrarGrupo(G):tab('fora')};
+$('gift').onclick=function(){$('gift').className='gift open';setTimeout(function(){$('revOut').hidden=false;$('tapHint').hidden=true},350);
+  if(atual&&S.visto.indexOf(atual.id)<0){S.visto.push(atual.id);save()}};
+function closeReveal(){atual=null;$('revBox').hidden=true;$('revList').hidden=false;$('revOut').hidden=true;$('revNome').textContent='';render()}
+$('btnHide').onclick=closeReveal;
 
-/* área do organizador: só com #organizador e a senha fixa */
-let liberado=false;const ADM='342534527';
-function telaOrg(){
-  if(liberado)return tab(S.res?'rev':'part');
-  tab('lock');$('lockIn').value='';$('lockErr').textContent='';
-  $('lockMsg').textContent='Digite a senha do organizador para continuar.';
-}
-$('lockForm').onsubmit=e=>{e.preventDefault();const v=$('lockIn').value;
-  if(String(fnv('org|'+v))!==ADM){$('lockErr').textContent='Senha incorreta.';return}
-  liberado=true;telaOrg()};
-function inicio(){
-  const h=location.hash.slice(1);
-  const g=lerLink(h);if(g&&g.l)return mostrarGrupo(g);
-  if(h==='organizador')return telaOrg();
-  liberado=false;tab('fora');
-}
-$('btnOrg').onclick=()=>irPara('organizador');
-$('lockVoltar').onclick=()=>irPara('');
-$('btnCola').onclick=()=>{const v=$('colaLink').value.trim();const h=v.includes('#')?v.split('#').pop():v;
-  const g=lerLink(h);if(!g||!g.l)return toast('Link inválido. Copie o link inteiro da mensagem.');irPara(h)};
-window.addEventListener('hashchange',inicio);
-render();inicio();
+render();
+if(S.res)tab('rev');
 
-/* atualização automática: busca a versão publicada e recarrega se mudou */
-const VERSAO='2.2';
-async function checarVersao(){
-  try{
-    const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
-    const m=(await r.text()).match(/const VERSAO='([^']+)'/);
-    if(m&&m[1]!==VERSAO){
-      if(!$('revOut').hidden||!$('pinDlg').hidden)return; // não interrompe quem está vendo o resultado
-      toast('Nova versão encontrada. Atualizando…');setTimeout(()=>location.reload(),1200);
-    }
-  }catch(e){}
+/* atualização automática */
+function checarVersao(){
+  if(!window.fetch)return;
+  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+    var m=t.match(/var VERSAO='([^']+)'/);
+    if(m&&m[1]!==VERSAO&&$('revBox').hidden){toast('Nova versão encontrada. Atualizando…');setTimeout(function(){location.reload()},1200)}
+  })['catch'](function(){});
 }
 setTimeout(checarVersao,3000);setInterval(checarVersao,60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarVersao()});
-}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)checarVersao()});
+})();
 </script>
 </body>
 </html>
