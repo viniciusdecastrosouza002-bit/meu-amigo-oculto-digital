@@ -78,7 +78,7 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
     <div class="row">
       <div><label for="evNome">Nome do grupo</label><input id="evNome" placeholder="Ex.: Família Souza 2026"></div>
       <div><label for="evData">Data do amigo oculto</label><input id="evData" type="date"></div>
-      <div><label for="evValor">Valor sugerido (R$)</label><input id="evValor" type="number" min="0" step="5" placeholder="50"></div>
+      <div><label for="evValor">Valor sugerido (R$)</label><input id="evValor" inputmode="decimal" placeholder="R$ 50,00"></div>
     </div>
   </div>
   <div class="card">
@@ -251,8 +251,11 @@ function tab(t){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.sair){liberado=false;irPara('');return}if(liberado)tab(b.dataset.t)});
 const irPara=h=>{try{history.replaceState(null,'',location.pathname+(h?'#'+h:''))}catch(x){}inicio()};
 
-['evNome','evData','evValor'].forEach((id,i)=>{const k=['nome','data','valor'][i];$(id).value=S.ev[k]||'';$(id).oninput=e=>{S.ev[k]=e.target.value;if(S.res){S.res=null;toast('Dados mudaram: refaça o sorteio')}save();render()}});
+$('evValor').addEventListener('blur',e=>{const n=num(e.target.value);if(n!=null){e.target.value=moeda(n);S.ev.valor=String(n);save()}});
+['evNome','evData','evValor'].forEach((id,i)=>{const k=['nome','data','valor'][i];$(id).value=k==='valor'&&S.ev[k]?moeda(S.ev[k]):S.ev[k]||'';$(id).oninput=e=>{S.ev[k]=e.target.value;if(S.res){S.res=null;toast('Dados mudaram: refaça o sorteio')}save();render()}});
 
+const num=v=>{v=String(v??'').replace(/[^0-9,.]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');const n=parseFloat(v);return isFinite(n)?n:null};
+const moeda=v=>{const n=num(v);return n==null?String(v):n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
 const fmtData=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`};
 function render(){
   $('cnt').textContent=S.p.length;
@@ -306,7 +309,7 @@ async function copiar(txt){
 }
 $('btnGrupo').onclick=async()=>{
   if(S.p.some(p=>!p.pin))return toast('Cadastre a senha de todos os participantes');
-  const t=`🎁 Amigo Oculto${S.ev.nome?' – '+S.ev.nome:''}\nO sorteio foi feito! Abra o link, toque no seu nome e digite sua senha.`+(S.ev.data?`\n📅 Data do amigo oculto: ${fmtData(S.ev.data)}`:'')+(S.ev.valor?`\n💰 Valor sugerido: R$ ${S.ev.valor}`:'')+`\n\n${URL_APP}#${montarLink()}`;
+  const t=`🎁 Amigo Oculto${S.ev.nome?' – '+S.ev.nome:''}\nO sorteio foi feito! Abra o link, toque no seu nome e digite sua senha.`+(S.ev.data?`\n📅 Data do amigo oculto: ${fmtData(S.ev.data)}`:'')+(S.ev.valor?`\n💰 Valor sugerido: ${moeda(S.ev.valor)}`:'')+`\n\n${URL_APP}#${montarLink()}`;
   if(await copiar(t))toast('Copiado! Cole no grupo');
 };
 
@@ -316,7 +319,7 @@ function mostrar(r){
   $('gift').classList.remove('open');$('revOut').hidden=true;$('tapHint').hidden=false;
   $('revOla').textContent=`Olá, ${r.g||'amigo'}! Seu presente está aqui.`;
   $('revNome').textContent=r.a||'';
-  const info=[];if(r.v)info.push(`Valor sugerido: R$ ${r.v}`);if(r.d)info.push(`Amigo oculto em ${fmtData(r.d)}`);
+  const info=[];if(r.v)info.push(`Valor sugerido: ${moeda(r.v)}`);if(r.d)info.push(`Amigo oculto em ${fmtData(r.d)}`);
   $('revInfo').textContent=info.join(' · ');
   $('revWish').textContent=r.w?'Lista de desejos: '+r.w:'Essa pessoa não deixou lista de desejos. Capriche na criatividade!';
 }
@@ -325,7 +328,7 @@ let G=null,sel=-1;
 function mostrarGrupo(g){
   G=g;tab('ver');$('codeBox').hidden=false;$('revBox').hidden=true;
   $('grpT').textContent=g.e?`${g.e}: quem é você?`:'Quem é você?';
-  const info=[];if(g.d)info.push(`Amigo oculto em ${fmtData(g.d)}`);if(g.v)info.push(`Valor sugerido: R$ ${g.v}`);
+  const info=[];if(g.d)info.push(`Amigo oculto em ${fmtData(g.d)}`);if(g.v)info.push(`Valor sugerido: ${moeda(g.v)}`);
   $('grpInfo').textContent=info.join(' · ');
   $('picks').innerHTML=g.l.map((x,i)=>`<button class="pick" data-i="${i}" type="button"><span class="av" style="background:${cores[i%cores.length]}">${esc(String(x[0])[0].toUpperCase())}</span>${esc(x[0])}</button>`).join('');
 }
