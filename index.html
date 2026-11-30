@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu Amigo Oculto Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festivo, caloroso, simples de usar no celular
+   IDEA: um embrulho de presente — cada revelação é abrir um pacote
+   PICTURE: caixa de presente com laço que se abre ao revelar
+   COLOUR and TYPE: vermelho-natal dominante, verde-pinheiro de apoio, dourado de acento; Baloo 2 + Nunito
+   LAYOUT: abas em etapas (Participantes → Sorteio → Revelar), uma coluna calma */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6ef,#1a0f10);--card:light-dark(#ffffff,#2a1719);--ink:light-dark(#2b1416,#fbeee6);
+--mute:light-dark(#7a5a57,#c9aaa4);--red:#c8102e;--red2:light-dark(#9e0c24,#e33a52);--green:light-dark(#1f6b45,#4fbf86);--gold:#e9b23a;--line:light-dark(#f0d9cf,#43272a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,#ffffff22 0 2px,transparent 3px) 0 0/34px 34px;pointer-events:none}
+h1{font:800 clamp(30px,6vw,46px)/1.05 "Baloo 2",sans-serif;margin:0;text-wrap:balance}
+.sub{margin:4px 0 16px;opacity:.9}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:700 16px "Baloo 2";border:0;border-radius:14px 14px 0 0;padding:10px 18px;min-height:44px;background:#ffffff26;color:#fff;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--red2)}
+main{max-width:720px;margin:0 auto;padding:24px max(5vw,16px) 60px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px #8a1a2a12}
+h2{font:700 24px/1.15 "Baloo 2";margin:0 0 10px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,textarea,select{width:100%;font:16px Nunito;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+.btn{font:700 17px "Baloo 2";border:0;border-radius:14px;padding:10px 20px;min-height:46px;cursor:pointer;background:var(--red);color:#fff}
+.btn.alt{background:var(--green)}.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+ul.people{list-style:none;padding:0;margin:12px 0 0}
+ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 18px "Baloo 2";color:#fff}
+.who{flex:1}.who b{display:block}.who small{color:var(--mute);display:block;overflow-wrap:anywhere}
+.x{border:0;background:none;color:var(--mute);font-size:22px;width:44px;height:44px;cursor:pointer;border-radius:10px}
+.empty{color:var(--mute);text-align:center;padding:18px 0}
+.note{color:var(--mute);font-size:14px}
+.pill{display:inline-block;background:var(--gold);color:#3a2300;font-weight:700;border-radius:99px;padding:2px 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pick{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px 10px;cursor:pointer;font:700 16px Nunito;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px}
+.pick.done{opacity:.55}.pick small{font-weight:400;color:var(--mute);font-size:13px}
+.stage{text-align:center}
+.gift{width:min(260px,70vw);margin:10px auto;cursor:pointer;display:block;background:none;border:0;padding:0}
+.lid{transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 100%}
+.open .lid{transform:translateY(-70px) rotate(-14deg)}
+.reveal{font:800 clamp(30px,8vw,44px)/1.05 "Baloo 2";color:var(--red2);margin:6px 0}
+.wish{background:var(--bg);border-radius:12px;padding:12px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}.dlg .card{max-width:420px;width:100%}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.lid{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Meu Amigo Oculto Digital</h1>
+  <p class="sub" id="sub">Cadastre a turma, sorteie e mande um único link para o grupo.</p>
+  <nav role="tablist">
+    <button role="tab" data-t="part" aria-selected="true">1. Participantes</button>
+    <button role="tab" data-t="sort" aria-selected="false">2. Sorteio</button>
+    <button role="tab" data-t="rev" aria-selected="false">3. Enviar link</button>
+  </nav>
+</header>
+<main>
+<section id="part">
+  <div class="card">
+    <h2>O evento</h2>
+    <div class="row">
+      <div><label for="evNome">Nome do grupo</label><input id="evNome" placeholder="Ex.: Família Souza 2026"></div>
+      <div><label for="evData">Data da troca</label><input id="evData" type="date"></div>
+      <div><label for="evValor">Valor sugerido (R$)</label><input id="evValor" type="number" min="0" step="5" placeholder="50"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Participantes <span class="pill" id="cnt">0</span></h2>
+    <form id="fAdd">
+      <label for="pNome">Nome</label>
+      <input id="pNome" required maxlength="40" placeholder="Nome do participante">
+      <label for="pPin">Senha secreta da pessoa (4 a 6 números)</label>
+      <input id="pPin" required inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="Ex.: 4 últimos dígitos do celular dela">
+      <label for="pWish">Lista de desejos (opcional)</label>
+      <textarea id="pWish" rows="2" maxlength="300" placeholder="Ex.: livro, caneca, chocolate amargo…"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn" type="submit">Adicionar</button></div>
+    </form>
+    <ul class="people" id="lista"></ul>
+  </div>
+</section>
+
+<section id="sort" hidden>
+  <div class="card">
+    <h2>Restrições (opcional)</h2>
+    <p class="note">Evite que casais ou irmãos tirem um ao outro.</p>
+    <div class="row">
+      <div><label for="rA">Pessoa</label><select id="rA"></select></div>
+      <div><label for="rB">não pode tirar</label><select id="rB"></select></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="addR" type="button">Adicionar restrição</button></div>
+    <ul class="people" id="restr"></ul>
+  </div>
+  <div class="card stage">
+    <h2>Hora do sorteio</h2>
+    <p class="note" id="sortMsg">Mínimo de 3 participantes.</p>
+    <button class="btn alt" id="btnSort" type="button">Sortear agora</button>
+  </div>
+</section>
+
+<section id="rev" hidden>
+  <div class="card stage">
+    <h2>Pronto para o grupo!</h2>
+    <p class="note">Um link só para todos. Cada pessoa toca no próprio nome e digita a senha dela para ver quem tirou.</p>
+    <div class="row" style="margin-top:12px"><button class="btn alt" id="btnGrupo" type="button">Copiar mensagem com o link</button></div>
+    <textarea id="manual" rows="5" hidden readonly style="margin-top:12px"></textarea>
+    <p class="note" style="margin-top:14px">Combine as senhas antes: avise que é, por exemplo, os 4 últimos dígitos do celular de cada um.</p>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="btnReset" type="button">Refazer sorteio</button></div>
+  </div>
+</section>
+
+<section id="ver" hidden>
+  <div class="card" id="codeBox">
+    <h2 id="grpT">Quem é você?</h2>
+    <p class="note" id="grpInfo"></p>
+    <div class="grid" id="picks"></div>
+  </div>
+  <div class="card stage" id="revBox" hidden>
+    <p class="note" id="revOla"></p>
+    <button class="gift" id="gift" aria-label="Abrir presente">
+      <svg viewBox="0 0 200 190">
+        <rect x="22" y="78" width="156" height="104" rx="10" fill="#c8102e"/>
+        <rect x="22" y="78" width="156" height="18" fill="#00000022"/>
+        <rect x="90" y="78" width="20" height="104" fill="#e9b23a"/>
+        <g class="lid">
+          <rect x="12" y="52" width="176" height="32" rx="8" fill="#e3263f"/>
+          <rect x="90" y="52" width="20" height="32" fill="#f5c656"/>
+          <path d="M100 52c-28-34-58-20-42-4 8 8 28 6 42 4zm0 0c28-34 58-20 42-4-8 8-28 6-42 4z" fill="#e9b23a"/>
+          <circle cx="100" cy="50" r="8" fill="#c98f16"/>
+        </g>
+      </svg>
+    </button>
+    <p class="note" id="tapHint">Toque no presente para abrir</p>
+    <div id="revOut" hidden>
+      <p class="note">Você tirou:</p>
+      <p class="reveal" id="revNome"></p>
+      <p class="note" id="revInfo"></p>
+      <div class="wish" id="revWish"></div>
+      <p class="note">Guarde segredo! 🤫</p>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" id="btnSair" type="button">Esconder e voltar</button></div>
+  </div>
+  <p class="note" style="text-align:center"><a href="#" id="toOrg" style="color:inherit">Sou o organizador</a></p>
+</section>
+<p class="note" style="text-align:center" id="rodape">A lista do organizador fica salva só neste aparelho.</p>
+</main>
+
+<div class="dlg" id="pinDlg" hidden><form class="card" id="pinForm"><h2 id="pinT"></h2><label for="pinIn">Digite sua senha</label>
+<input id="pinIn" inputmode="numeric" maxlength="6" autocomplete="off"><p class="note" id="pinErr"></p>
+<div class="row"><button class="btn ghost" id="pinNo" type="button">Cancelar</button><button class="btn" type="submit">Ver meu amigo</button></div></form></div>
+<div class="dlg" id="dlg" hidden><div class="card"><h2 id="dlgT"></h2><p id="dlgM"></p>
+<div class="row"><button class="btn ghost" id="dlgNo" type="button">Cancelar</button><button class="btn" id="dlgYes" type="button">Confirmar</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cores=['#c8102e','#1f6b45','#c98f16','#7a2e8e','#1d5fa8','#d1572b'];
+const URL_APP=location.origin+location.pathname;
+const K='amigoOcultoDigital3';
+let S={ev:{nome:'',data:'',valor:''},p:[],r:[],res:null};
+try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.p)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const byId=id=>S.p.find(x=>x.id===id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400)};
+let dlgCb=null;
+const ask=(t,m,cb)=>{$('dlgT').textContent=t;$('dlgM').textContent=m;dlgCb=cb;$('dlg').hidden=false};
+$('dlgNo').onclick=()=>{$('dlg').hidden=true};
+$('dlgYes').onclick=()=>{$('dlg').hidden=true;dlgCb&&dlgCb()};
+
+/* o link guarda os resultados cifrados pela senha de cada um */
+function mix(bytes,seed){let x=seed>>>0||1;return bytes.map(b=>{x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;return b^(x&255)})}
+const hx=a=>a.map(b=>b.toString(16).padStart(2,'0')).join('');
+const unhx=h=>h.match(/../g).map(x=>parseInt(x,16));
+const fnv=t=>{let h=2166136261;for(const c of new TextEncoder().encode(t)){h^=c;h=Math.imul(h,16777619)>>>0}return h};
+const tb=o=>[...new TextEncoder().encode(JSON.stringify(o))];
+const fb=a=>JSON.parse(new TextDecoder().decode(new Uint8Array(a)));
+const salt=()=>hx([...crypto.getRandomValues(new Uint8Array(4))]);
+function montarLink(){
+  const sl=salt();
+  const l=S.p.map(p=>{const a=byId(S.res[p.id]);return[p.nome,hx(mix(tb({ok:1,a:a.nome,w:a.wish}),fnv(sl+'|'+p.nome+'|'+p.pin)))]});
+  return 'ag'+hx(mix(tb({s:sl,e:S.ev.nome,d:S.ev.data,v:S.ev.valor,l}),0x5eed1234));
+}
+function lerLink(h){try{if(!/^ag([0-9a-f]{2})+$/.test(h))return null;return fb(mix(unhx(h.slice(2)),0x5eed1234))}catch(e){return null}}
+function abrir(G,i,pin){try{const r=fb(mix(unhx(G.l[i][1]),fnv(G.s+'|'+G.l[i][0]+'|'+pin)));return r&&r.ok?r:null}catch(e){return null}}
+
+function tab(t){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  ['part','sort','rev','ver'].forEach(s=>$(s).hidden=s!==t);
+  document.querySelector('nav').hidden=t==='ver';$('rodape').hidden=t==='ver';
+  $('sub').textContent=t==='ver'?'Toque no seu nome e digite sua senha. Só você vê quem tirou.':'Cadastre a turma, sorteie e mande um único link para o grupo.';
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+['evNome','evData','evValor'].forEach((id,i)=>{const k=['nome','data','valor'][i];$(id).value=S.ev[k]||'';$(id).oninput=e=>{S.ev[k]=e.target.value;if(S.res){S.res=null;toast('Dados mudaram: refaça o sorteio')}save();render()}});
+
+const fmtData=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`};
+function render(){
+  $('cnt').textContent=S.p.length;
+  $('lista').innerHTML=S.p.length?S.p.map((p,i)=>`<li><span class="av" style="background:${cores[i%cores.length]}">${esc(p.nome[0].toUpperCase())}</span><span class="who"><b>${esc(p.nome)}</b><small>Senha: ${esc(p.pin||'—')} · ${p.wish?esc(p.wish):'Sem lista de desejos'}</small></span><button class="x" data-del="${esc(p.id)}" aria-label="Remover ${esc(p.nome)}">×</button></li>`).join(''):'<li class="empty">Ninguém ainda. Adicione o primeiro participante.</li>';
+  const opts=S.p.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
+  $('rA').innerHTML=opts;$('rB').innerHTML=opts;
+  $('restr').innerHTML=S.r.map((r,i)=>{const a=byId(r[0]),b=byId(r[1]);return a&&b?`<li><span class="who"><b>${esc(a.nome)} não tira ${esc(b.nome)}</b></span><button class="x" data-dr="${i}" aria-label="Remover restrição">×</button></li>`:''}).join('');
+  const ok=S.p.length>=3;
+  $('btnSort').disabled=!ok;
+  $('sortMsg').textContent=S.res?'Sorteio feito! Vá para "Enviar link".':ok?`${S.p.length} participantes prontos.`:'Mínimo de 3 participantes.';
+  $('btnSort').textContent=S.res?'Sortear de novo':'Sortear agora';
+  $('btnReset').hidden=!S.res;$('btnGrupo').disabled=!S.res;
+}
+
+$('fAdd').onsubmit=e=>{
+  e.preventDefault();const n=$('pNome').value.trim();if(!n)return;
+  if(S.p.some(p=>p.nome.toLowerCase()===n.toLowerCase()))return toast('Esse nome já está na lista');
+  const pin=$('pPin').value.trim();if(!/^\d{4,6}$/.test(pin))return toast('A senha deve ter de 4 a 6 números');
+  S.p.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:n,pin,wish:$('pWish').value.trim()});
+  if(S.res){S.res=null;toast('Lista mudou: refaça o sorteio')}
+  $('pNome').value='';$('pPin').value='';$('pWish').value='';$('pNome').focus();save();render();
+};
+$('lista').onclick=e=>{const id=e.target.dataset.del;if(!id)return;
+  S.p=S.p.filter(p=>p.id!==id);S.r=S.r.filter(r=>!r.includes(id));S.res=null;save();render()};
+$('addR').onclick=()=>{const a=$('rA').value,b=$('rB').value;
+  if(!a||!b||a===b)return toast('Escolha duas pessoas diferentes');
+  if(!S.r.some(r=>r[0]===a&&r[1]===b))S.r.push([a,b]);S.res=null;save();render()};
+$('restr').onclick=e=>{const i=e.target.dataset.dr;if(i==null)return;S.r.splice(+i,1);save();render()};
+
+function sortear(){
+  const ids=S.p.map(p=>p.id);
+  const proib=(a,b)=>a===b||S.r.some(r=>r[0]===a&&r[1]===b);
+  for(let t=0;t<5000;t++){
+    const o=[...ids];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+    let ok=true;const m={};
+    for(let i=0;i<o.length;i++){const a=o[i],b=o[(i+1)%o.length];if(proib(a,b)){ok=false;break}m[a]=b}
+    if(ok)return m;
+  }
+  return null;
+}
+$('btnSort').onclick=()=>{
+  const go=()=>{const m=sortear();if(!m)return toast('Restrições demais: não foi possível sortear');
+    S.res=m;save();render();toast('Sorteio feito! 🎁');tab('rev')};
+  S.res?ask('Sortear de novo?','O link antigo vai continuar mostrando o sorteio antigo. Você precisará mandar o link novo ao grupo.',go):go();
+};
+$('btnReset').onclick=()=>ask('Refazer sorteio?','O link já enviado ficará desatualizado.',()=>{S.res=null;save();render();tab('sort')});
+
+async function copiar(txt){
+  try{await navigator.clipboard.writeText(txt);$('manual').hidden=true;return true}
+  catch(e){$('manual').value=txt;$('manual').hidden=false;$('manual').focus();$('manual').select();toast('Copie o texto da caixa abaixo');return false}
+}
+$('btnGrupo').onclick=async()=>{
+  if(S.p.some(p=>!p.pin))return toast('Cadastre a senha de todos os participantes');
+  const t=`🎁 Amigo Oculto${S.ev.nome?' – '+S.ev.nome:''}\nO sorteio foi feito! Abra o link, toque no seu nome e digite sua senha.`+(S.ev.data?`\n📅 Troca: ${fmtData(S.ev.data)}`:'')+(S.ev.valor?`\n💰 Valor sugerido: R$ ${S.ev.valor}`:'')+`\n\n${URL_APP}#${montarLink()}`;
+  if(await copiar(t))toast('Copiado! Cole no grupo');
+};
+
+/* tela de quem recebeu o link */
+function mostrar(r){
+  tab('ver');$('codeBox').hidden=true;$('revBox').hidden=false;
+  $('gift').classList.remove('open');$('revOut').hidden=true;$('tapHint').hidden=false;
+  $('revOla').textContent=`Olá, ${r.g||'amigo'}! Seu presente está aqui.`;
+  $('revNome').textContent=r.a||'';
+  const info=[];if(r.v)info.push(`Valor sugerido: R$ ${r.v}`);if(r.d)info.push(`Troca em ${fmtData(r.d)}`);
+  $('revInfo').textContent=info.join(' · ');
+  $('revWish').textContent=r.w?'Lista de desejos: '+r.w:'Essa pessoa não deixou lista de desejos. Capriche na criatividade!';
+}
+$('gift').onclick=()=>{$('gift').classList.add('open');setTimeout(()=>{$('revOut').hidden=false;$('tapHint').hidden=true},350)};
+let G=null,sel=-1;
+function mostrarGrupo(g){
+  G=g;tab('ver');$('codeBox').hidden=false;$('revBox').hidden=true;
+  $('grpT').textContent=g.e?`${g.e}: quem é você?`:'Quem é você?';
+  const info=[];if(g.d)info.push(`Troca em ${fmtData(g.d)}`);if(g.v)info.push(`Valor sugerido: R$ ${g.v}`);
+  $('grpInfo').textContent=info.join(' · ');
+  $('picks').innerHTML=g.l.map((x,i)=>`<button class="pick" data-i="${i}" type="button"><span class="av" style="background:${cores[i%cores.length]}">${esc(String(x[0])[0].toUpperCase())}</span>${esc(x[0])}</button>`).join('');
+}
+$('picks').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;sel=+b.dataset.i;
+  $('pinT').textContent=`Olá, ${G.l[sel][0]}!`;$('pinIn').value='';$('pinErr').textContent='';$('pinDlg').hidden=false;$('pinIn').focus()};
+$('pinNo').onclick=()=>{$('pinDlg').hidden=true};
+$('pinForm').onsubmit=e=>{e.preventDefault();const r=abrir(G,sel,$('pinIn').value.trim());
+  if(!r){$('pinErr').textContent='Senha incorreta. Tente de novo.';return}
+  $('pinDlg').hidden=true;mostrar({g:G.l[sel][0],a:r.a,w:r.w,v:G.v,d:G.d})};
+$('btnSair').onclick=()=>{$('revNome').textContent='';G?mostrarGrupo(G):tab('part')};
+$('toOrg').onclick=e=>{e.preventDefault();try{history.replaceState(null,'',location.pathname)}catch(x){}tab(S.res?'rev':'part')};
+
+function inicio(){
+  const h=location.hash.slice(1);
+  const g=lerLink(h);if(g&&g.l)return mostrarGrupo(g);
+  tab(S.res?'rev':'part');
+}
+window.addEventListener('hashchange',inicio);
+render();inicio();
+}
+</script>
+</body>
+</html>
