@@ -26,7 +26,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 nav button{font:700 16px "Baloo 2";border:0;border-radius:14px 14px 0 0;padding:10px 18px;min-height:44px;background:#ffffff26;color:#fff;cursor:pointer}
 nav button[aria-selected=true]{background:var(--bg);color:var(--red2)}
 main{max-width:720px;margin:0 auto;padding:24px max(5vw,16px) 60px}
-section[hidden]{display:none}
+[hidden]{display:none!important}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px #8a1a2a12}
 h2{font:700 24px/1.15 "Baloo 2";margin:0 0 10px}
 label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
@@ -49,7 +49,7 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
 .pick.done{opacity:.55}.pick small{font-weight:400;color:var(--mute);font-size:13px}
 .stage{text-align:center}
 .gift{width:min(260px,70vw);margin:10px auto;cursor:pointer;display:block;background:none;border:0;padding:0}
-.lid{transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 100%}
+.gift svg{overflow:visible}.lid{transform-box:fill-box;transition:transform .7s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 100%}
 .open .lid{transform:translateY(-70px) rotate(-14deg)}
 .reveal{font:800 clamp(30px,8vw,44px)/1.05 "Baloo 2";color:var(--red2);margin:6px 0}
 .wish{background:var(--bg);border-radius:12px;padding:12px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -83,14 +83,15 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
   </div>
   <div class="card">
     <h2>Participantes <span class="pill" id="cnt">0</span></h2>
-    <form id="fAdd">
+    <form id="fAdd" novalidate>
       <label for="pNome">Nome</label>
-      <input id="pNome" required maxlength="40" placeholder="Nome do participante">
+      <input id="pNome" maxlength="40" placeholder="Nome do participante">
       <label for="pPin">Senha secreta da pessoa (4 a 6 números)</label>
-      <input id="pPin" required inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="Ex.: 4 últimos dígitos do celular dela">
+      <input id="pPin" inputmode="numeric" maxlength="6" placeholder="Ex.: 4 últimos dígitos do celular dela">
       <label for="pWish">Lista de desejos (opcional)</label>
       <textarea id="pWish" rows="2" maxlength="300" placeholder="Ex.: livro, caneca, chocolate amargo…"></textarea>
-      <div class="row" style="margin-top:12px"><button class="btn" type="submit">Adicionar</button></div>
+      <p class="note" id="addErr" style="color:var(--red2);font-weight:700;margin:8px 0 0"></p>
+      <div class="row" style="margin-top:12px"><button class="btn" type="submit">Adicionar participante</button></div>
     </form>
     <ul class="people" id="lista"></ul>
   </div>
@@ -271,13 +272,18 @@ function render(){
 }
 
 $('fAdd').onsubmit=e=>{
-  e.preventDefault();const n=$('pNome').value.trim();if(!n)return;
-  if(S.p.some(p=>p.nome.toLowerCase()===n.toLowerCase()))return toast('Esse nome já está na lista');
-  const pin=$('pPin').value.trim();if(!/^\d{4,6}$/.test(pin))return toast('A senha deve ter de 4 a 6 números');
+  e.preventDefault();const erro=m=>{$('addErr').textContent=m;toast(m)};
+  const n=$('pNome').value.trim().replace(/\s+/g,' ');
+  const pin=$('pPin').value.replace(/\D/g,'');
+  if(!n){erro('Digite o nome do participante.');return $('pNome').focus()}
+  if(S.p.some(p=>p.nome.toLowerCase()===n.toLowerCase())){erro('Esse nome já está na lista.');return $('pNome').focus()}
+  if(pin.length<4||pin.length>6){erro('A senha deve ter de 4 a 6 números (ex.: 4 últimos dígitos do celular).');return $('pPin').focus()}
+  $('addErr').textContent='';
   S.p.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:n,pin,wish:$('pWish').value.trim()});
-  if(S.res){S.res=null;toast('Lista mudou: refaça o sorteio')}
+  if(S.res){S.res=null;toast('Lista mudou: refaça o sorteio')}else toast(`${n} adicionado(a) ✓`);
   $('pNome').value='';$('pPin').value='';$('pWish').value='';$('pNome').focus();save();render();
 };
+$('pPin').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v});
 $('lista').onclick=e=>{const id=e.target.dataset.del;if(!id)return;
   S.p=S.p.filter(p=>p.id!==id);S.r=S.r.filter(r=>!r.includes(id));S.res=null;save();render()};
 $('addR').onclick=()=>{const a=$('rA').value,b=$('rB').value;
@@ -304,8 +310,9 @@ $('btnSort').onclick=()=>{
 $('btnReset').onclick=()=>ask('Refazer sorteio?','O link já enviado ficará desatualizado.',()=>{S.res=null;save();render();tab('sort')});
 
 async function copiar(txt){
-  try{await navigator.clipboard.writeText(txt);$('manual').hidden=true;return true}
-  catch(e){$('manual').value=txt;$('manual').hidden=false;$('manual').focus();$('manual').select();toast('Copie o texto da caixa abaixo');return false}
+  $('manual').value=txt;$('manual').hidden=false;
+  try{await navigator.clipboard.writeText(txt);return true}
+  catch(e){$('manual').focus();$('manual').select();toast('Selecione e copie o texto da caixa abaixo');return false}
 }
 $('btnGrupo').onclick=async()=>{
   if(S.p.some(p=>!p.pin))return toast('Cadastre a senha de todos os participantes');
