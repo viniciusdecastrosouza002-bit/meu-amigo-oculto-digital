@@ -64,10 +64,11 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
 <header>
   <h1>Meu Amigo Oculto Digital</h1>
   <p class="sub" id="sub">Cadastre a turma, sorteie e mande um único link para o grupo.</p>
-  <nav role="tablist">
+  <nav role="tablist" style="align-items:flex-end">
     <button role="tab" data-t="part" aria-selected="true">1. Participantes</button>
     <button role="tab" data-t="sort" aria-selected="false">2. Sorteio</button>
     <button role="tab" data-t="rev" aria-selected="false">3. Enviar link</button>
+    <button data-sair="1" style="margin-left:auto;background:transparent;font-size:14px">Sair</button>
   </nav>
 </header>
 <main>
@@ -126,9 +127,33 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
 
 <section id="fora" hidden>
   <div class="card stage">
-    <h2>Amigo oculto</h2>
-    <p class="note">Para ver quem você tirou, abra o link que o organizador mandou no grupo.</p>
+    <svg viewBox="0 0 200 150" style="width:min(200px,55vw);display:block;margin:0 auto 6px" aria-hidden="true">
+      <rect x="40" y="62" width="120" height="82" rx="10" fill="#c8102e"/>
+      <rect x="40" y="62" width="120" height="14" fill="#00000022"/>
+      <rect x="92" y="62" width="16" height="82" fill="#e9b23a"/>
+      <rect x="32" y="42" width="136" height="26" rx="7" fill="#e3263f"/>
+      <rect x="92" y="42" width="16" height="26" fill="#f5c656"/>
+      <path d="M100 42c-24-30-50-18-36-4 7 7 24 6 36 4zm0 0c24-30 50-18 36-4-7 7-24 6-36 4z" fill="#e9b23a"/>
+      <circle cx="100" cy="40" r="7" fill="#c98f16"/>
+    </svg>
+    <h2>Bem-vindo ao amigo oculto!</h2>
+    <p class="note">O sorteio é feito pelo organizador. Cada participante vê só quem tirou, com a própria senha.</p>
   </div>
+  <div class="card">
+    <h2>Sou participante</h2>
+    <p class="note">Abra o link que o organizador mandou no grupo. Se o link não abriu direto, cole-o aqui:</p>
+    <input id="colaLink" placeholder="Cole aqui o link do grupo" autocomplete="off">
+    <div class="row" style="margin-top:12px"><button class="btn alt" id="btnCola" type="button">Ver meu amigo oculto</button></div>
+  </div>
+  <div class="card">
+    <h2>Como funciona</h2>
+    <ul class="people">
+      <li><span class="av" style="background:#c8102e">1</span><span class="who"><b>O organizador cadastra e sorteia</b><small>Cada pessoa recebe uma senha, como os 4 últimos dígitos do celular.</small></span></li>
+      <li><span class="av" style="background:#1f6b45">2</span><span class="who"><b>Um link vai para o grupo</b><small>O mesmo link para todos.</small></span></li>
+      <li><span class="av" style="background:#c98f16">3</span><span class="who"><b>Cada um abre o próprio presente</b><small>Toca no nome, digita a senha e vê quem tirou. Shhh!</small></span></li>
+    </ul>
+  </div>
+  <div class="row"><button class="btn ghost" id="btnOrg" type="button">🔒 Entrar como organizador</button></div>
 </section>
 
 <section id="lock" hidden>
@@ -138,7 +163,7 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
     <label for="lockIn">Senha do organizador</label>
     <input id="lockIn" type="password" autocomplete="off" minlength="4">
     <p class="note" id="lockErr"></p>
-    <div class="row"><button class="btn" type="submit">Entrar</button></div>
+    <div class="row"><button class="btn ghost" id="lockVoltar" type="button">Voltar</button><button class="btn" type="submit">Entrar</button></div>
   </form>
 </section>
 
@@ -218,12 +243,13 @@ function lerLink(h){try{if(!/^ag([0-9a-f]{2})+$/.test(h))return null;return fb(m
 function abrir(G,i,pin){try{const r=fb(mix(unhx(G.l[i][1]),fnv(G.s+'|'+G.l[i][0]+'|'+pin)));return r&&r.ok?r:null}catch(e){return null}}
 
 function tab(t){
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  document.querySelectorAll('nav button[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   ['part','sort','rev','ver','fora','lock'].forEach(s=>$(s).hidden=s!==t);
   const pub=['ver','fora','lock'].includes(t);document.querySelector('nav').hidden=pub;$('rodape').hidden=pub;
-  $('sub').textContent=t==='ver'?'Toque no seu nome e digite sua senha. Só você vê quem tirou.':'Cadastre a turma, sorteie e mande um único link para o grupo.';
+  $('sub').hidden=t==='fora'||t==='lock';$('sub').textContent=t==='ver'?'Toque no seu nome e digite sua senha. Só você vê quem tirou.':'Cadastre a turma, sorteie e mande um único link para o grupo.';
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(liberado)tab(b.dataset.t)});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.sair){liberado=false;irPara('');return}if(liberado)tab(b.dataset.t)});
+const irPara=h=>{try{history.replaceState(null,'',location.pathname+(h?'#'+h:''))}catch(x){}inicio()};
 
 ['evNome','evData','evValor'].forEach((id,i)=>{const k=['nome','data','valor'][i];$(id).value=S.ev[k]||'';$(id).oninput=e=>{S.ev[k]=e.target.value;if(S.res){S.res=null;toast('Dados mudaram: refaça o sorteio')}save();render()}});
 
@@ -327,6 +353,10 @@ function inicio(){
   if(h==='organizador')return telaOrg();
   liberado=false;tab('fora');
 }
+$('btnOrg').onclick=()=>irPara('organizador');
+$('lockVoltar').onclick=()=>irPara('');
+$('btnCola').onclick=()=>{const v=$('colaLink').value.trim();const h=v.includes('#')?v.split('#').pop():v;
+  const g=lerLink(h);if(!g||!g.l)return toast('Link inválido. Copie o link inteiro da mensagem.');irPara(h)};
 window.addEventListener('hashchange',inicio);
 render();inicio();
 }
