@@ -311,18 +311,15 @@ $('pinForm').onsubmit=e=>{e.preventDefault();const r=abrir(G,sel,$('pinIn').valu
   $('pinDlg').hidden=true;mostrar({g:G.l[sel][0],a:r.a,w:r.w,v:G.v,d:G.d})};
 $('btnSair').onclick=()=>{$('revNome').textContent='';G?mostrarGrupo(G):tab('fora')};
 
-/* área do organizador: só com #organizador e senha criada neste aparelho */
-let liberado=false;
+/* área do organizador: só com #organizador e a senha fixa */
+let liberado=false;const ADM='342534527';
 function telaOrg(){
   if(liberado)return tab(S.res?'rev':'part');
   tab('lock');$('lockIn').value='';$('lockErr').textContent='';
-  $('lockMsg').textContent=S.adm?'Digite sua senha para continuar.':'Primeiro acesso: crie uma senha de organizador (mínimo 4 caracteres). Ela fica só neste aparelho.';
+  $('lockMsg').textContent='Digite a senha do organizador para continuar.';
 }
 $('lockForm').onsubmit=e=>{e.preventDefault();const v=$('lockIn').value;
-  if(v.length<4){$('lockErr').textContent='Use pelo menos 4 caracteres.';return}
-  const h=String(fnv('org|'+v));
-  if(!S.adm){S.adm=h;save()}
-  else if(S.adm!==h){$('lockErr').textContent='Senha incorreta.';return}
+  if(String(fnv('org|'+v))!==ADM){$('lockErr').textContent='Senha incorreta.';return}
   liberado=true;telaOrg()};
 function inicio(){
   const h=location.hash.slice(1);
