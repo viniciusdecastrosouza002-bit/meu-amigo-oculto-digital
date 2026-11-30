@@ -204,7 +204,7 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
   </div>
 </section>
 <p class="note" style="text-align:center" id="rodape">A lista do organizador fica salva só neste aparelho.</p>
-<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão 2.0</p>
+<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão <span id="ver_n">2.1</span></p>
 </main>
 
 <div class="dlg" id="pinDlg" hidden><form class="card" id="pinForm"><h2 id="pinT"></h2><label for="pinIn">Digite sua senha</label>
@@ -373,6 +373,21 @@ $('btnCola').onclick=()=>{const v=$('colaLink').value.trim();const h=v.includes(
   const g=lerLink(h);if(!g||!g.l)return toast('Link inválido. Copie o link inteiro da mensagem.');irPara(h)};
 window.addEventListener('hashchange',inicio);
 render();inicio();
+
+/* atualização automática: busca a versão publicada e recarrega se mudou */
+const VERSAO='2.1';
+async function checarVersao(){
+  try{
+    const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/const VERSAO='([^']+)'/);
+    if(m&&m[1]!==VERSAO){
+      if(!$('revOut').hidden||!$('pinDlg').hidden)return; // não interrompe quem está vendo o resultado
+      toast('Nova versão encontrada. Atualizando…');setTimeout(()=>location.reload(),1200);
+    }
+  }catch(e){}
+}
+setTimeout(checarVersao,3000);setInterval(checarVersao,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarVersao()});
 }
 </script>
 </body>
