@@ -124,6 +124,24 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
   </div>
 </section>
 
+<section id="fora" hidden>
+  <div class="card stage">
+    <h2>Amigo oculto</h2>
+    <p class="note">Para ver quem você tirou, abra o link que o organizador mandou no grupo.</p>
+  </div>
+</section>
+
+<section id="lock" hidden>
+  <form class="card" id="lockForm">
+    <h2 id="lockT">Área do organizador</h2>
+    <p class="note" id="lockMsg"></p>
+    <label for="lockIn">Senha do organizador</label>
+    <input id="lockIn" type="password" autocomplete="off" minlength="4">
+    <p class="note" id="lockErr"></p>
+    <div class="row"><button class="btn" type="submit">Entrar</button></div>
+  </form>
+</section>
+
 <section id="ver" hidden>
   <div class="card" id="codeBox">
     <h2 id="grpT">Quem é você?</h2>
@@ -155,7 +173,6 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
     </div>
     <div class="row" style="margin-top:16px"><button class="btn ghost" id="btnSair" type="button">Esconder e voltar</button></div>
   </div>
-  <p class="note" style="text-align:center"><a href="#" id="toOrg" style="color:inherit">Sou o organizador</a></p>
 </section>
 <p class="note" style="text-align:center" id="rodape">A lista do organizador fica salva só neste aparelho.</p>
 </main>
@@ -202,11 +219,11 @@ function abrir(G,i,pin){try{const r=fb(mix(unhx(G.l[i][1]),fnv(G.s+'|'+G.l[i][0]
 
 function tab(t){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  ['part','sort','rev','ver'].forEach(s=>$(s).hidden=s!==t);
-  document.querySelector('nav').hidden=t==='ver';$('rodape').hidden=t==='ver';
+  ['part','sort','rev','ver','fora','lock'].forEach(s=>$(s).hidden=s!==t);
+  const pub=['ver','fora','lock'].includes(t);document.querySelector('nav').hidden=pub;$('rodape').hidden=pub;
   $('sub').textContent=t==='ver'?'Toque no seu nome e digite sua senha. Só você vê quem tirou.':'Cadastre a turma, sorteie e mande um único link para o grupo.';
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(liberado)tab(b.dataset.t)});
 
 ['evNome','evData','evValor'].forEach((id,i)=>{const k=['nome','data','valor'][i];$(id).value=S.ev[k]||'';$(id).oninput=e=>{S.ev[k]=e.target.value;if(S.res){S.res=null;toast('Dados mudaram: refaça o sorteio')}save();render()}});
 
@@ -292,13 +309,26 @@ $('pinNo').onclick=()=>{$('pinDlg').hidden=true};
 $('pinForm').onsubmit=e=>{e.preventDefault();const r=abrir(G,sel,$('pinIn').value.trim());
   if(!r){$('pinErr').textContent='Senha incorreta. Tente de novo.';return}
   $('pinDlg').hidden=true;mostrar({g:G.l[sel][0],a:r.a,w:r.w,v:G.v,d:G.d})};
-$('btnSair').onclick=()=>{$('revNome').textContent='';G?mostrarGrupo(G):tab('part')};
-$('toOrg').onclick=e=>{e.preventDefault();try{history.replaceState(null,'',location.pathname)}catch(x){}tab(S.res?'rev':'part')};
+$('btnSair').onclick=()=>{$('revNome').textContent='';G?mostrarGrupo(G):tab('fora')};
 
+/* área do organizador: só com #organizador e senha criada neste aparelho */
+let liberado=false;
+function telaOrg(){
+  if(liberado)return tab(S.res?'rev':'part');
+  tab('lock');$('lockIn').value='';$('lockErr').textContent='';
+  $('lockMsg').textContent=S.adm?'Digite sua senha para continuar.':'Primeiro acesso: crie uma senha de organizador (mínimo 4 caracteres). Ela fica só neste aparelho.';
+}
+$('lockForm').onsubmit=e=>{e.preventDefault();const v=$('lockIn').value;
+  if(v.length<4){$('lockErr').textContent='Use pelo menos 4 caracteres.';return}
+  const h=String(fnv('org|'+v));
+  if(!S.adm){S.adm=h;save()}
+  else if(S.adm!==h){$('lockErr').textContent='Senha incorreta.';return}
+  liberado=true;telaOrg()};
 function inicio(){
   const h=location.hash.slice(1);
   const g=lerLink(h);if(g&&g.l)return mostrarGrupo(g);
-  tab(S.res?'rev':'part');
+  if(h==='organizador')return telaOrg();
+  liberado=false;tab('fora');
 }
 window.addEventListener('hashchange',inicio);
 render();inicio();
