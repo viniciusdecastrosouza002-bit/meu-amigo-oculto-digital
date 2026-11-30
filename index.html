@@ -77,7 +77,7 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
     <h2>O evento</h2>
     <div class="row">
       <div><label for="evNome">Nome do grupo</label><input id="evNome" placeholder="Ex.: Família Souza 2026"></div>
-      <div><label for="evData">Data da troca</label><input id="evData" type="date"></div>
+      <div><label for="evData">Data do amigo oculto</label><input id="evData" type="date"></div>
       <div><label for="evValor">Valor sugerido (R$)</label><input id="evValor" type="number" min="0" step="5" placeholder="50"></div>
     </div>
   </div>
@@ -306,7 +306,7 @@ async function copiar(txt){
 }
 $('btnGrupo').onclick=async()=>{
   if(S.p.some(p=>!p.pin))return toast('Cadastre a senha de todos os participantes');
-  const t=`🎁 Amigo Oculto${S.ev.nome?' – '+S.ev.nome:''}\nO sorteio foi feito! Abra o link, toque no seu nome e digite sua senha.`+(S.ev.data?`\n📅 Troca: ${fmtData(S.ev.data)}`:'')+(S.ev.valor?`\n💰 Valor sugerido: R$ ${S.ev.valor}`:'')+`\n\n${URL_APP}#${montarLink()}`;
+  const t=`🎁 Amigo Oculto${S.ev.nome?' – '+S.ev.nome:''}\nO sorteio foi feito! Abra o link, toque no seu nome e digite sua senha.`+(S.ev.data?`\n📅 Data do amigo oculto: ${fmtData(S.ev.data)}`:'')+(S.ev.valor?`\n💰 Valor sugerido: R$ ${S.ev.valor}`:'')+`\n\n${URL_APP}#${montarLink()}`;
   if(await copiar(t))toast('Copiado! Cole no grupo');
 };
 
@@ -316,7 +316,7 @@ function mostrar(r){
   $('gift').classList.remove('open');$('revOut').hidden=true;$('tapHint').hidden=false;
   $('revOla').textContent=`Olá, ${r.g||'amigo'}! Seu presente está aqui.`;
   $('revNome').textContent=r.a||'';
-  const info=[];if(r.v)info.push(`Valor sugerido: R$ ${r.v}`);if(r.d)info.push(`Troca em ${fmtData(r.d)}`);
+  const info=[];if(r.v)info.push(`Valor sugerido: R$ ${r.v}`);if(r.d)info.push(`Amigo oculto em ${fmtData(r.d)}`);
   $('revInfo').textContent=info.join(' · ');
   $('revWish').textContent=r.w?'Lista de desejos: '+r.w:'Essa pessoa não deixou lista de desejos. Capriche na criatividade!';
 }
@@ -325,7 +325,7 @@ let G=null,sel=-1;
 function mostrarGrupo(g){
   G=g;tab('ver');$('codeBox').hidden=false;$('revBox').hidden=true;
   $('grpT').textContent=g.e?`${g.e}: quem é você?`:'Quem é você?';
-  const info=[];if(g.d)info.push(`Troca em ${fmtData(g.d)}`);if(g.v)info.push(`Valor sugerido: R$ ${g.v}`);
+  const info=[];if(g.d)info.push(`Amigo oculto em ${fmtData(g.d)}`);if(g.v)info.push(`Valor sugerido: R$ ${g.v}`);
   $('grpInfo').textContent=info.join(' · ');
   $('picks').innerHTML=g.l.map((x,i)=>`<button class="pick" data-i="${i}" type="button"><span class="av" style="background:${cores[i%cores.length]}">${esc(String(x[0])[0].toUpperCase())}</span>${esc(x[0])}</button>`).join('');
 }
