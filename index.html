@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meu Amigo Oculto Digital</title>
-<!-- const VERSAO='3.0' -->
+<!-- const VERSAO='4.0' --><!-- var VERSAO='4.0' -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -68,15 +68,16 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
 <body>
 <header>
   <h1>Meu Amigo Oculto Digital</h1>
-  <p class="sub">Cadastre a turma, sorteie e cada um descobre em segredo quem tirou.</p>
-  <nav role="tablist">
+  <p class="sub" id="sub">Sorteio secreto, revelação só para você.</p>
+  <nav role="tablist" id="nav" hidden>
     <button type="button" role="tab" data-t="part" aria-selected="true">1. Participantes</button>
     <button type="button" role="tab" data-t="sort" aria-selected="false">2. Sorteio</button>
-    <button type="button" role="tab" data-t="rev" aria-selected="false">3. Revelar</button>
+    <button type="button" role="tab" data-t="rev" aria-selected="false">3. Enviar link</button>
+    <button type="button" id="btnSairOrg" style="margin-left:auto;background:transparent;font-size:14px">Sair</button>
   </nav>
 </header>
 <main>
-<section id="part">
+<section id="part" hidden>
   <div class="card">
     <h2>O evento</h2>
     <div class="row">
@@ -89,6 +90,8 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
     <h2>Participantes <span class="pill" id="cnt">0</span></h2>
     <label for="pNome">Nome</label>
     <input id="pNome" maxlength="40" placeholder="Nome do participante" enterkeyhint="next">
+    <label for="pPin">Senha secreta da pessoa (4 a 6 números)</label>
+    <input id="pPin" inputmode="numeric" maxlength="6" placeholder="Ex.: 4 últimos dígitos do celular dela">
     <label for="pWish">Lista de desejos (opcional)</label>
     <textarea id="pWish" rows="2" maxlength="300" placeholder="Ex.: livro, caneca, chocolate amargo…"></textarea>
     <p class="err" id="addErr"></p>
@@ -116,11 +119,64 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
 </section>
 
 <section id="rev" hidden>
-  <div class="card" id="revList">
-    <h2>Quem é você?</h2>
-    <p class="note">Passe o celular: cada pessoa toca no próprio nome, vê o amigo e esconde de novo.</p>
+  <div class="card stage">
+    <h2>Pronto para o grupo!</h2>
+    <p class="note">Um link só para todos. Cada pessoa toca no próprio nome e digita a senha dela para ver quem tirou.</p>
+    <div class="row" style="margin-top:12px"><button class="btn alt" id="btnGrupo" type="button">Copiar mensagem com o link</button></div>
+    <textarea id="manual" rows="6" hidden readonly style="margin-top:12px"></textarea>
+    <p class="note" style="margin-top:14px">Combine as senhas antes: por exemplo, os 4 últimos dígitos do celular de cada um.</p>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="btnTestar" type="button">Testar o link</button><button class="btn ghost" id="btnReset" type="button">Refazer sorteio</button></div>
+  </div>
+</section>
+
+<section id="fora" hidden>
+  <div class="card stage">
+    <svg viewBox="0 0 200 150" style="width:200px;max-width:55vw;display:block;margin:0 auto 6px" aria-hidden="true">
+      <rect x="40" y="62" width="120" height="82" rx="10" fill="#c8102e"/>
+      <rect x="40" y="62" width="120" height="14" fill="rgba(0,0,0,.13)"/>
+      <rect x="92" y="62" width="16" height="82" fill="#e9b23a"/>
+      <rect x="32" y="42" width="136" height="26" rx="7" fill="#e3263f"/>
+      <rect x="92" y="42" width="16" height="26" fill="#f5c656"/>
+      <path d="M100 42c-24-30-50-18-36-4 7 7 24 6 36 4zm0 0c24-30 50-18 36-4-7 7-24 6-36 4z" fill="#e9b23a"/>
+      <circle cx="100" cy="40" r="7" fill="#c98f16"/>
+    </svg>
+    <h2>Bem-vindo ao amigo oculto!</h2>
+    <p class="note">O sorteio é feito pelo organizador. Cada participante vê só quem tirou, com a própria senha.</p>
+  </div>
+  <div class="card">
+    <h2>Sou participante</h2>
+    <p class="note">Abra o link que o organizador mandou no grupo. Se o link não abriu direto, cole-o aqui:</p>
+    <input id="colaLink" placeholder="Cole aqui o link do grupo" autocomplete="off">
+    <p class="err" id="colaErr"></p>
+    <div class="row" style="margin-top:12px"><button class="btn alt" id="btnCola" type="button">Ver meu amigo oculto</button></div>
+  </div>
+  <div class="card">
+    <h2>Como funciona</h2>
+    <ul class="people">
+      <li><span class="av" style="background:#c8102e">1</span><span class="who"><b>O organizador cadastra e sorteia</b><small>Cada pessoa recebe uma senha, como os 4 últimos dígitos do celular.</small></span></li>
+      <li><span class="av" style="background:#1f6b45">2</span><span class="who"><b>Um link vai para o grupo</b><small>O mesmo link para todos.</small></span></li>
+      <li><span class="av" style="background:#c98f16">3</span><span class="who"><b>Cada um abre o próprio presente</b><small>Toca no nome, digita a senha e vê quem tirou. Shhh!</small></span></li>
+    </ul>
+  </div>
+  <div class="row"><button class="btn ghost" id="btnOrg" type="button">🔒 Entrar como organizador</button></div>
+</section>
+
+<section id="lock" hidden>
+  <div class="card">
+    <h2>Área do organizador</h2>
+    <p class="note">Digite a senha do organizador para continuar.</p>
+    <label for="lockIn">Senha do organizador</label>
+    <input id="lockIn" type="password" autocomplete="off">
+    <p class="err" id="lockErr"></p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="lockVoltar" type="button">Voltar</button><button class="btn" id="lockOk" type="button">Entrar</button></div>
+  </div>
+</section>
+
+<section id="ver" hidden>
+  <div class="card" id="grpBox">
+    <h2 id="grpT">Quem é você?</h2>
+    <p class="note" id="grpInfo"></p>
     <div class="grid" id="picks"></div>
-    <div class="row" style="margin-top:16px"><button class="btn ghost" id="btnReset" type="button">Refazer sorteio</button></div>
   </div>
   <div class="card stage" id="revBox" hidden>
     <p class="note" id="revOla"></p>
@@ -143,86 +199,134 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
       <p class="reveal" id="revNome"></p>
       <p class="note" id="revInfo"></p>
       <div class="wish" id="revWish"></div>
+      <p class="note">Guarde segredo! 🤫</p>
     </div>
-    <div class="row" style="margin-top:16px"><button class="btn" id="btnHide" type="button">Já vi, esconder</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="btnHide" type="button">Esconder e voltar</button></div>
   </div>
 </section>
-<p class="note" style="text-align:center">Os dados ficam salvos só neste aparelho.</p>
-<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão <span id="ver_n">3.0</span></p>
+<p class="note" style="text-align:center" id="rodape" hidden>A lista do organizador fica salva só neste aparelho.</p>
+<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão <span id="ver_n">4.0</span></p>
 </main>
 
+<div class="dlg" id="pinDlg" hidden><div class="card"><h2 id="pinT"></h2><label for="pinIn">Digite sua senha</label>
+<input id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><p class="err" id="pinErr"></p>
+<div class="row" style="margin-top:12px"><button class="btn ghost" id="pinNo" type="button">Cancelar</button><button class="btn" id="pinOk" type="button">Ver meu amigo</button></div></div></div>
 <div class="dlg" id="dlg" hidden><div class="card"><h2 id="dlgT"></h2><p id="dlgM"></p>
 <div class="row"><button class="btn ghost" id="dlgNo" type="button">Cancelar</button><button class="btn" id="dlgYes" type="button">Confirmar</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
-var VERSAO='3.0';
+var VERSAO='4.0';
+var ADM='342534527';
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var cores=['#c8102e','#1f6b45','#c98f16','#7a2e8e','#1d5fa8','#d1572b'];
-var K='amigoOcultoDigital';
-var S={ev:{nome:'',data:'',valor:''},p:[],r:[],res:null,visto:[]};
-try{var v=JSON.parse(localStorage.getItem(K));if(v&&v.p){for(var k in v)S[k]=v[k];S.ev=S.ev||{};S.r=S.r||[];S.visto=S.visto||[]}}catch(e){}
+var K='amigoOcultoDigital4';
+var S={ev:{nome:'',data:'',valor:''},p:[],r:[],res:null};
+try{var v=JSON.parse(localStorage.getItem(K));if(v&&v.p){for(var k in v)S[k]=v[k];S.ev=S.ev||{};S.r=S.r||[]}}catch(e){}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function byId(id){for(var i=0;i<S.p.length;i++)if(S.p[i].id===id)return S.p[i];return null}
-var tt;function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';clearTimeout(tt);tt=setTimeout(function(){t.className='toast'},2400)}
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';clearTimeout(tt);tt=setTimeout(function(){t.className='toast'},2600)}
 var dlgCb=null;
 function ask(t,m,cb){$('dlgT').textContent=t;$('dlgM').textContent=m;dlgCb=cb;$('dlg').hidden=false}
 $('dlgNo').onclick=function(){$('dlg').hidden=true};
 $('dlgYes').onclick=function(){$('dlg').hidden=true;if(dlgCb)dlgCb()};
+function onEnter(el,fn){el.onkeydown=function(e){if(e.key==='Enter'||e.keyCode===13){e.preventDefault();fn()}}}
 
 function num(v){v=String(v==null?'':v).replace(/[^0-9,.]/g,'');if(v.indexOf(',')>=0)v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');var n=parseFloat(v);return isFinite(n)?n:null}
 function moeda(v){var n=num(v);if(n==null)return String(v);try{return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}catch(e){return 'R$ '+n.toFixed(2).replace('.',',')}}
-function fmtData(d){if(!d)return'';var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function fmtData(d){if(!d)return'';var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:String(d)}
 
-var navBtns=document.querySelectorAll('nav button');
-function tab(t){
+/* ---------- cifra do link (resultados protegidos pela senha de cada um) ---------- */
+function utf8(t){var s=unescape(encodeURIComponent(t)),a=[];for(var i=0;i<s.length;i++)a.push(s.charCodeAt(i));return a}
+function deutf8(a){var s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return decodeURIComponent(escape(s))}
+function mix(bytes,seed){var x=(seed>>>0)||1,out=[];for(var i=0;i<bytes.length;i++){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;out.push(bytes[i]^(x&255))}return out}
+function hx(a){var s='';for(var i=0;i<a.length;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s}
+function unhx(h){var a=[];for(var i=0;i<h.length;i+=2)a.push(parseInt(h.substr(i,2),16));return a}
+function mul32(a,b){return ((a&0xffff)*b+((((a>>>16)*b)&0xffff)<<16))>>>0}
+function fnv(t){var h=2166136261,b=utf8(t);for(var i=0;i<b.length;i++){h^=b[i];h=mul32(h>>>0,16777619)}return h>>>0}
+function tb(o){return utf8(JSON.stringify(o))}
+function fb(a){return JSON.parse(deutf8(a))}
+function salt(){var a=[];for(var i=0;i<4;i++)a.push(Math.floor(Math.random()*256));try{var r=new Uint8Array(4);(window.crypto||window.msCrypto).getRandomValues(r);a=[r[0],r[1],r[2],r[3]]}catch(e){}return hx(a)}
+var SEMENTE=0x5eed1234;
+function montarLink(){
+  var sl=salt();
+  var l=S.p.map(function(p){var a=byId(S.res[p.id]);return [p.nome,hx(mix(tb({ok:1,a:a.nome,w:a.wish}),fnv(sl+'|'+p.nome+'|'+p.pin)))]});
+  return 'ag'+hx(mix(tb({s:sl,e:S.ev.nome,d:S.ev.data,v:S.ev.valor,l:l}),SEMENTE));
+}
+function lerLink(h){try{if(!/^ag([0-9a-f]{2})+$/.test(h))return null;var g=fb(mix(unhx(h.slice(2)),SEMENTE));return g&&g.l?g:null}catch(e){return null}}
+function abrir(G,i,pin){try{var r=fb(mix(unhx(G.l[i][1]),fnv(G.s+'|'+G.l[i][0]+'|'+pin)));return r&&r.ok?r:null}catch(e){return null}}
+function urlBase(){return location.protocol+'//'+location.host+location.pathname}
+
+/* ---------- telas ---------- */
+var liberado=false;
+var navBtns=document.querySelectorAll('#nav button[data-t]');
+function tela(t){
+  ['part','sort','rev','fora','lock','ver'].forEach(function(s){$(s).hidden=s!==t});
+  var org=t==='part'||t==='sort'||t==='rev';
+  $('nav').hidden=!org;$('rodape').hidden=!org;
+  $('sub').textContent=t==='ver'?'Toque no seu nome e digite sua senha. Só você vê quem tirou.':org?'Cadastre a turma, sorteie e mande um único link para o grupo.':'Sorteio secreto, revelação só para você.';
   for(var i=0;i<navBtns.length;i++)navBtns[i].setAttribute('aria-selected',navBtns[i].getAttribute('data-t')===t?'true':'false');
-  ['part','sort','rev'].forEach(function(s){$(s).hidden=s!==t});
-  if(t==='rev')closeReveal();
   window.scrollTo(0,0);
 }
-for(var i=0;i<navBtns.length;i++)navBtns[i].onclick=function(){tab(this.getAttribute('data-t'))};
+for(var i=0;i<navBtns.length;i++)navBtns[i].onclick=function(){if(liberado)tela(this.getAttribute('data-t'))};
+function irPara(h){try{history.replaceState(null,'',location.pathname+(h?'#'+h:''))}catch(e){location.hash=h}inicio()}
+$('btnSairOrg').onclick=function(){liberado=false;irPara('')};
 
+/* ---------- entrada do organizador ---------- */
+$('btnOrg').onclick=function(){irPara('organizador')};
+$('lockVoltar').onclick=function(){irPara('')};
+function entrar(){var v=$('lockIn').value;
+  if(String(fnv('org|'+v))!==ADM){$('lockErr').textContent='Senha incorreta.';return}
+  liberado=true;$('lockIn').value='';$('lockErr').textContent='';tela(S.res?'rev':'part')}
+$('lockOk').onclick=entrar;onEnter($('lockIn'),entrar);
+
+/* ---------- cadastro ---------- */
 $('evNome').value=S.ev.nome||'';$('evData').value=S.ev.data||'';$('evValor').value=S.ev.valor?moeda(S.ev.valor):'';
-$('evNome').oninput=function(){S.ev.nome=this.value;save()};
-$('evData').onchange=$('evData').oninput=function(){S.ev.data=this.value;save()};
-$('evValor').onblur=function(){var n=num(this.value);if(n!=null){this.value=moeda(n);S.ev.valor=String(n)}else{S.ev.valor=''}save()};
+function mudouEvento(){if(S.res){S.res=null;toast('Dados mudaram: refaça o sorteio')}save();render()}
+$('evNome').onchange=function(){S.ev.nome=this.value.trim();mudouEvento()};
+$('evData').onchange=function(){S.ev.data=this.value;mudouEvento()};
+$('evValor').onchange=$('evValor').onblur=function(){var n=num(this.value);var novo=n!=null?String(n):'';this.value=n!=null?moeda(n):'';if(novo!==S.ev.valor){S.ev.valor=novo;mudouEvento()}};
+$('pPin').oninput=function(){var v=this.value.replace(/\D/g,'');if(v!==this.value)this.value=v};
 
 function render(){
   $('cnt').textContent=S.p.length;
-  $('lista').innerHTML=S.p.length?S.p.map(function(p,i){return '<li><span class="av" style="background:'+cores[i%cores.length]+'">'+esc(p.nome.charAt(0).toUpperCase())+'</span><span class="who"><b>'+esc(p.nome)+'</b><small>'+(p.wish?esc(p.wish):'Sem lista de desejos')+'</small></span><button type="button" class="x" data-del="'+esc(p.id)+'" aria-label="Remover">×</button></li>'}).join(''):'<li class="empty">Ninguém ainda. Adicione o primeiro participante.</li>';
+  $('lista').innerHTML=S.p.length?S.p.map(function(p,i){return '<li><span class="av" style="background:'+cores[i%cores.length]+'">'+esc(p.nome.charAt(0).toUpperCase())+'</span><span class="who"><b>'+esc(p.nome)+'</b><small>Senha: '+esc(p.pin||'—')+' · '+(p.wish?esc(p.wish):'Sem lista de desejos')+'</small></span><button type="button" class="x" data-del="'+esc(p.id)+'" aria-label="Remover">×</button></li>'}).join(''):'<li class="empty">Ninguém ainda. Adicione o primeiro participante.</li>';
   var opts=S.p.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.nome)+'</option>'}).join('');
   $('rA').innerHTML=opts;$('rB').innerHTML=opts;
   $('restr').innerHTML=S.r.map(function(r,i){var a=byId(r[0]),b=byId(r[1]);return a&&b?'<li><span class="who"><b>'+esc(a.nome)+' não tira '+esc(b.nome)+'</b></span><button type="button" class="x" data-dr="'+i+'" aria-label="Remover restrição">×</button></li>':''}).join('');
   var ok=S.p.length>=3;
   $('btnSort').disabled=!ok;
-  $('sortMsg').textContent=S.res?'Sorteio já feito! Vá para "Revelar".':ok?S.p.length+' participantes prontos.':'Mínimo de 3 participantes.';
+  $('sortMsg').textContent=S.res?'Sorteio feito! Vá para "Enviar link".':ok?S.p.length+' participantes prontos.':'Mínimo de 3 participantes.';
   $('btnSort').textContent=S.res?'Sortear de novo':'Sortear agora';
-  $('picks').innerHTML=S.res?S.p.map(function(p,i){var vis=S.visto.indexOf(p.id)>=0;return '<button type="button" class="pick'+(vis?' done':'')+'" data-pk="'+esc(p.id)+'"><span class="av" style="background:'+cores[i%cores.length]+'">'+esc(p.nome.charAt(0).toUpperCase())+'</span>'+esc(p.nome)+'<small>'+(vis?'Já viu':'Toque para ver')+'</small></button>'}).join(''):'<p class="empty">Faça o sorteio primeiro.</p>';
-  $('btnReset').hidden=!S.res;
+  $('btnGrupo').disabled=!S.res;$('btnTestar').disabled=!S.res;$('btnReset').hidden=!S.res;
+  if(!S.res)$('manual').hidden=true;
 }
 
 function adicionar(){
   var n=$('pNome').value.replace(/\s+/g,' ').trim();
+  var pin=$('pPin').value.replace(/\D/g,'');
   if(!n){$('addErr').textContent='Digite o nome do participante.';$('pNome').focus();return}
   for(var i=0;i<S.p.length;i++)if(S.p[i].nome.toLowerCase()===n.toLowerCase()){$('addErr').textContent='Esse nome já está na lista.';$('pNome').focus();return}
+  if(pin.length<4||pin.length>6){$('addErr').textContent='A senha deve ter de 4 a 6 números (ex.: 4 últimos dígitos do celular).';$('pPin').focus();return}
   $('addErr').textContent='';
-  S.p.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:n,wish:$('pWish').value.trim()});
-  if(S.res){S.res=null;S.visto=[];toast('Lista mudou: refaça o sorteio')}else toast(n+' adicionado(a) ✓');
-  $('pNome').value='';$('pWish').value='';$('pNome').focus();save();render();
+  S.p.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),nome:n,pin:pin,wish:$('pWish').value.trim()});
+  if(S.res){S.res=null;toast('Lista mudou: refaça o sorteio')}else toast(n+' adicionado(a) ✓');
+  $('pNome').value='';$('pPin').value='';$('pWish').value='';$('pNome').focus();save();render();
 }
 $('btnAdd').onclick=adicionar;
-$('pNome').onkeydown=function(e){if(e.key==='Enter'||e.keyCode===13){e.preventDefault();adicionar()}};
+onEnter($('pNome'),function(){$('pPin').focus()});onEnter($('pPin'),adicionar);
 
-$('lista').onclick=function(e){var b=e.target.closest('[data-del]');if(!b)return;var id=b.getAttribute('data-del');
-  S.p=S.p.filter(function(p){return p.id!==id});S.r=S.r.filter(function(r){return r.indexOf(id)<0});if(S.res){S.res=null;S.visto=[]}save();render()};
+$('lista').onclick=function(e){var b=e.target.closest('[data-del]');if(!b)return;var id=b.getAttribute('data-del');var p=byId(id);
+  ask('Remover '+(p?p.nome:'')+'?','Se o sorteio já foi feito, ele será apagado.',function(){
+    S.p=S.p.filter(function(p){return p.id!==id});S.r=S.r.filter(function(r){return r.indexOf(id)<0});S.res=null;save();render()})};
 $('addR').onclick=function(){var a=$('rA').value,b=$('rB').value;
   if(!a||!b||a===b){toast('Escolha duas pessoas diferentes');return}
-  if(!S.r.some(function(r){return r[0]===a&&r[1]===b}))S.r.push([a,b]);save();render()};
-$('restr').onclick=function(e){var b=e.target.closest('[data-dr]');if(!b)return;S.r.splice(+b.getAttribute('data-dr'),1);save();render()};
+  if(!S.r.some(function(r){return r[0]===a&&r[1]===b}))S.r.push([a,b]);S.res=null;save();render()};
+$('restr').onclick=function(e){var b=e.target.closest('[data-dr]');if(!b)return;S.r.splice(+b.getAttribute('data-dr'),1);S.res=null;save();render()};
 
+/* ---------- sorteio ---------- */
 function sortear(){
   var ids=S.p.map(function(p){return p.id});
   function proib(a,b){return a===b||S.r.some(function(r){return r[0]===a&&r[1]===b})}
@@ -236,39 +340,72 @@ function sortear(){
 }
 $('btnSort').onclick=function(){
   function go(){var m=sortear();if(!m){toast('Restrições demais: não foi possível sortear');return}
-    S.res=m;S.visto=[];save();render();toast('Sorteio feito! 🎁');tab('rev')}
-  if(S.res)ask('Sortear de novo?','O sorteio atual será apagado e todos precisarão ver de novo.',go);else go();
+    S.res=m;S.link=montarLink();save();render();toast('Sorteio feito! 🎁');tela('rev')}
+  if(S.res)ask('Sortear de novo?','O link antigo vai continuar mostrando o sorteio antigo. Você precisará mandar o link novo ao grupo.',go);else go();
 };
-$('btnReset').onclick=function(){ask('Refazer sorteio?','Todos os resultados atuais serão perdidos.',function(){S.res=null;S.visto=[];save();render();tab('sort')})};
+$('btnReset').onclick=function(){ask('Refazer sorteio?','O link já enviado ficará desatualizado.',function(){S.res=null;S.link=null;save();render();tela('sort')})};
 
-var atual=null;
-$('picks').onclick=function(e){var b=e.target.closest('[data-pk]');if(!b)return;var p=byId(b.getAttribute('data-pk'));
-  ask('Você é '+p.nome+'?',S.visto.indexOf(p.id)>=0?'Esta pessoa já viu o resultado. Abrir de novo?':'Confirme que só você está olhando a tela.',function(){openReveal(p)})};
-function openReveal(p){
-  atual=p;var a=byId(S.res[p.id]);
-  $('revList').hidden=true;$('revBox').hidden=false;$('gift').className='gift';
-  $('revOut').hidden=true;$('tapHint').hidden=false;
-  $('revOla').textContent='Olá, '+p.nome+'! Seu presente está aqui.';
-  $('revNome').textContent=a.nome;
-  var info=[];if(S.ev.valor)info.push('Valor sugerido: '+moeda(S.ev.valor));if(S.ev.data)info.push('Amigo oculto em '+fmtData(S.ev.data));
+/* ---------- enviar link ---------- */
+function linkAtual(){if(!S.link)S.link=montarLink(),save();return urlBase()+'#'+S.link}
+function copiar(txt){
+  var ta=$('manual');ta.value=txt;ta.hidden=false;
+  function fallback(){try{ta.focus();ta.select();ta.setSelectionRange(0,txt.length);var ok=document.execCommand('copy');toast(ok?'Copiado! Cole no grupo':'Selecione e copie o texto da caixa');}catch(e){toast('Selecione e copie o texto da caixa')}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Copiado! Cole no grupo')},fallback)}else fallback();
+}
+$('btnGrupo').onclick=function(){
+  var t='🎁 Amigo Oculto'+(S.ev.nome?' – '+S.ev.nome:'')+'\nO sorteio foi feito! Abra o link, toque no seu nome e digite sua senha.'+
+    (S.ev.data?'\n📅 Data do amigo oculto: '+fmtData(S.ev.data):'')+(S.ev.valor?'\n💰 Valor sugerido: '+moeda(S.ev.valor):'')+'\n\n'+linkAtual();
+  copiar(t);
+};
+$('btnTestar').onclick=function(){liberado=false;irPara(S.link||montarLink())};
+
+/* ---------- participante ---------- */
+var G=null,sel=-1;
+function mostrarGrupo(g){
+  G=g;tela('ver');$('grpBox').hidden=false;$('revBox').hidden=true;
+  $('grpT').textContent=g.e?g.e+': quem é você?':'Quem é você?';
+  var info=[];if(g.d)info.push('Amigo oculto em '+fmtData(g.d));if(g.v)info.push('Valor sugerido: '+moeda(g.v));
+  $('grpInfo').textContent=info.join(' · ');
+  $('picks').innerHTML=g.l.map(function(x,i){return '<button class="pick" data-i="'+i+'" type="button"><span class="av" style="background:'+cores[i%cores.length]+'">'+esc(String(x[0]).charAt(0).toUpperCase())+'</span>'+esc(x[0])+'</button>'}).join('');
+}
+$('picks').onclick=function(e){var b=e.target.closest('[data-i]');if(!b)return;sel=+b.getAttribute('data-i');
+  $('pinT').textContent='Olá, '+G.l[sel][0]+'!';$('pinIn').value='';$('pinErr').textContent='';$('pinDlg').hidden=false;$('pinIn').focus()};
+$('pinNo').onclick=function(){$('pinDlg').hidden=true};
+function conferirPin(){var r=abrir(G,sel,$('pinIn').value.replace(/\D/g,''));
+  if(!r){$('pinErr').textContent='Senha incorreta. Tente de novo.';return}
+  $('pinDlg').hidden=true;$('pinIn').value='';mostrarResultado(G.l[sel][0],r)}
+$('pinOk').onclick=conferirPin;onEnter($('pinIn'),conferirPin);
+function mostrarResultado(nome,r){
+  $('grpBox').hidden=true;$('revBox').hidden=false;$('gift').className='gift';$('revOut').hidden=true;$('tapHint').hidden=false;
+  $('revOla').textContent='Olá, '+nome+'! Seu presente está aqui.';
+  $('revNome').textContent=r.a||'';
+  var info=[];if(G.v)info.push('Valor sugerido: '+moeda(G.v));if(G.d)info.push('Amigo oculto em '+fmtData(G.d));
   $('revInfo').textContent=info.join(' · ');
-  $('revWish').textContent=a.wish?'Lista de desejos: '+a.wish:'Essa pessoa não deixou lista de desejos. Capriche na criatividade!';
+  $('revWish').textContent=r.w?'Lista de desejos: '+r.w:'Essa pessoa não deixou lista de desejos. Capriche na criatividade!';
   window.scrollTo(0,0);
 }
-$('gift').onclick=function(){$('gift').className='gift open';setTimeout(function(){$('revOut').hidden=false;$('tapHint').hidden=true},350);
-  if(atual&&S.visto.indexOf(atual.id)<0){S.visto.push(atual.id);save()}};
-function closeReveal(){atual=null;$('revBox').hidden=true;$('revList').hidden=false;$('revOut').hidden=true;$('revNome').textContent='';render()}
-$('btnHide').onclick=closeReveal;
+$('gift').onclick=function(){$('gift').className='gift open';setTimeout(function(){$('revOut').hidden=false;$('tapHint').hidden=true},350)};
+$('btnHide').onclick=function(){$('revNome').textContent='';$('revWish').textContent='';if(G)mostrarGrupo(G);else irPara('')};
+$('btnCola').onclick=function(){var v=$('colaLink').value.trim();var h=v.indexOf('#')>=0?v.split('#').pop():v;
+  if(!lerLink(h)){$('colaErr').textContent='Link inválido. Copie o link inteiro da mensagem.';return}
+  $('colaErr').textContent='';irPara(h)};
 
-render();
-if(S.res)tab('rev');
+/* ---------- início ---------- */
+function inicio(){
+  var h=location.hash.replace(/^#/,'');
+  var g=lerLink(h);if(g){liberado=false;return mostrarGrupo(g)}
+  if(h==='organizador'){if(liberado)return tela(S.res?'rev':'part');$('lockErr').textContent='';tela('lock');return}
+  liberado=false;tela('fora');
+}
+window.addEventListener('hashchange',inicio);
+render();inicio();
 
-/* atualização automática */
+/* ---------- atualização automática ---------- */
 function checarVersao(){
   if(!window.fetch)return;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
     var m=t.match(/var VERSAO='([^']+)'/);
-    if(m&&m[1]!==VERSAO&&$('revBox').hidden){toast('Nova versão encontrada. Atualizando…');setTimeout(function(){location.reload()},1200)}
+    if(m&&m[1]!==VERSAO&&$('revBox').hidden&&$('pinDlg').hidden){toast('Nova versão encontrada. Atualizando…');setTimeout(function(){location.reload()},1200)}
   })['catch'](function(){});
 }
 setTimeout(checarVersao,3000);setInterval(checarVersao,60000);
