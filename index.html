@@ -15,10 +15,9 @@
    PICTURE: caixa de presente com laço que se abre ao revelar
    COLOUR and TYPE: vermelho-natal dominante, verde-pinheiro de apoio, dourado de acento; Baloo 2 + Nunito
    LAYOUT: abas em etapas (Participantes → Sorteio → Revelar), uma coluna calma */
-:root{color-scheme:light dark;
---bg:light-dark(#fff6ef,#1a0f10);--card:light-dark(#ffffff,#2a1719);--ink:light-dark(#2b1416,#fbeee6);
---mute:light-dark(#7a5a57,#c9aaa4);--red:#c8102e;--red2:light-dark(#9e0c24,#e33a52);--green:light-dark(#1f6b45,#4fbf86);--gold:#e9b23a;--line:light-dark(#f0d9cf,#43272a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--red:#c8102e;--gold:#e9b23a;
+--bg:#fff6ef;--card:#ffffff;--ink:#2b1416;--mute:#7a5a57;--red2:#9e0c24;--green:#1f6b45;--line:#f0d9cf}
+@media (prefers-color-scheme:dark){:root{--bg:#1a0f10;--card:#2a1719;--ink:#fbeee6;--mute:#c9aaa4;--red2:#e33a52;--green:#2f8a5c;--line:#43272a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0;position:relative;overflow:hidden}
@@ -204,7 +203,7 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
   </div>
 </section>
 <p class="note" style="text-align:center" id="rodape">A lista do organizador fica salva só neste aparelho.</p>
-<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão <span id="ver_n">2.1</span></p>
+<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão <span id="ver_n">2.2</span></p>
 </main>
 
 <div class="dlg" id="pinDlg" hidden><form class="card" id="pinForm"><h2 id="pinT"></h2><label for="pinIn">Digite sua senha</label>
@@ -217,7 +216,7 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cores=['#c8102e','#1f6b45','#c98f16','#7a2e8e','#1d5fa8','#d1572b'];
 const URL_APP=location.origin+location.pathname;
 const K='amigoOcultoDigital3';
@@ -259,7 +258,7 @@ const irPara=h=>{try{history.replaceState(null,'',location.pathname+(h?'#'+h:'')
 $('evValor').addEventListener('blur',e=>{const n=num(e.target.value);if(n!=null){e.target.value=moeda(n);S.ev.valor=String(n);save()}});
 ['evNome','evData','evValor'].forEach((id,i)=>{const k=['nome','data','valor'][i];$(id).value=k==='valor'&&S.ev[k]?moeda(S.ev[k]):S.ev[k]||'';$(id).oninput=e=>{S.ev[k]=e.target.value;if(S.res){S.res=null;toast('Dados mudaram: refaça o sorteio')}save();render()}});
 
-const num=v=>{v=String(v??'').replace(/[^0-9,.]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');const n=parseFloat(v);return isFinite(n)?n:null};
+const num=v=>{v=String(v==null?'':v).replace(/[^0-9,.]/g,'');if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');const n=parseFloat(v);return isFinite(n)?n:null};
 const moeda=v=>{const n=num(v);return n==null?String(v):n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
 const fmtData=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`};
 function render(){
@@ -375,7 +374,7 @@ window.addEventListener('hashchange',inicio);
 render();inicio();
 
 /* atualização automática: busca a versão publicada e recarrega se mudou */
-const VERSAO='2.1';
+const VERSAO='2.2';
 async function checarVersao(){
   try{
     const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
