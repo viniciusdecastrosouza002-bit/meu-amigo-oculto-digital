@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meu Amigo Oculto Digital</title>
-<!-- const VERSAO='4.0' --><!-- var VERSAO='4.0' -->
+<!-- const VERSAO='5.0' --><!-- var VERSAO='5.0' -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -124,8 +124,13 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
     <p class="note">Um link só para todos. Cada pessoa toca no próprio nome e digita a senha dela para ver quem tirou.</p>
     <div class="row" style="margin-top:12px"><button class="btn alt" id="btnGrupo" type="button">Copiar mensagem com o link</button></div>
     <textarea id="manual" rows="6" hidden readonly style="margin-top:12px"></textarea>
-    <p class="note" style="margin-top:14px">Combine as senhas antes: por exemplo, os 4 últimos dígitos do celular de cada um.</p>
-    <div class="row" style="margin-top:8px"><button class="btn ghost" id="btnTestar" type="button">Testar o link</button><button class="btn ghost" id="btnReset" type="button">Refazer sorteio</button></div>
+    <p class="note" style="margin-top:14px">Combine as senhas antes: por exemplo, os 4 últimos dígitos do celular de cada um. Cada caixinha só pode ser aberta <b>uma vez</b>.</p>
+  </div>
+  <div class="card">
+    <h2>Quem já abriu</h2>
+    <ul class="people" id="abertos"></ul>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnAtualizar" type="button">Atualizar</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="btnTestar" type="button">Ver tela do grupo</button><button class="btn ghost" id="btnReset" type="button">Refazer sorteio</button></div>
   </div>
 </section>
 
@@ -193,19 +198,24 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
         </g>
       </svg>
     </button>
-    <p class="note" id="tapHint">Toque no presente para abrir</p>
+    <p class="note" id="tapHint">Toque no presente para abrir. Atenção: ele só pode ser aberto <b>uma vez</b>!</p>
     <div id="revOut" hidden>
       <p class="note">Você tirou:</p>
       <p class="reveal" id="revNome"></p>
       <p class="note" id="revInfo"></p>
       <div class="wish" id="revWish"></div>
-      <p class="note">Guarde segredo! 🤫</p>
+      <p class="note">Guarde segredo! 🤫 Esta caixinha expirou: não dá para abrir de novo.</p>
     </div>
-    <div class="row" style="margin-top:16px"><button class="btn" id="btnHide" type="button">Esconder e voltar</button></div>
+    <div class="row" style="margin-top:16px"><button class="btn" id="btnHide" type="button" hidden>Já vi, fechar</button></div>
+  </div>
+  <div class="card stage" id="expBox" hidden>
+    <h2>Caixinha já aberta 🔒</h2>
+    <p class="note" id="expMsg">Este presente já foi visualizado e expirou. Ninguém mais pode ver.</p>
+    <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnExpVoltar" type="button">Voltar</button></div>
   </div>
 </section>
 <p class="note" style="text-align:center" id="rodape" hidden>A lista do organizador fica salva só neste aparelho.</p>
-<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão <span id="ver_n">4.0</span></p>
+<p class="note" style="text-align:center;font-size:13px;opacity:.7">Versão <span id="ver_n">5.0</span></p>
 </main>
 
 <div class="dlg" id="pinDlg" hidden><div class="card"><h2 id="pinT"></h2><label for="pinIn">Digite sua senha</label>
@@ -217,8 +227,20 @@ ul.people li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:
 
 <script>
 (function(){
-var VERSAO='4.0';
+var VERSAO='5.0';
 var ADM='342534527';
+var SB='https://iktcwaqxdymqsomvejid.supabase.co/rest/v1/rpc/';
+var SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlrdGN3YXF4ZHltcXNvbXZlamlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDQ1MDMsImV4cCI6MjEwODc4MDUwM30.aFsXJV9guMoC4iFW87ezvAW_nGGCLs6xFfh20fibrvo';
+/* servidor: registra quem já abriu a caixinha (visualização única) */
+function rpc(fn,body,cb){
+  try{var x=new XMLHttpRequest();x.open('POST',SB+fn,true);
+    x.setRequestHeader('Content-Type','application/json');x.setRequestHeader('apikey',SBK);x.setRequestHeader('Authorization','Bearer '+SBK);
+    x.timeout=15000;
+    x.onload=function(){if(x.status>=200&&x.status<300){var d=null;try{d=JSON.parse(x.responseText)}catch(e){}cb(null,d)}else cb('http '+x.status)};
+    x.onerror=x.ontimeout=function(){cb('rede')};
+    x.send(JSON.stringify(body));
+  }catch(e){cb('erro')}
+}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 var cores=['#c8102e','#1f6b45','#c98f16','#7a2e8e','#1d5fa8','#d1572b'];
@@ -253,6 +275,7 @@ var SEMENTE=0x5eed1234;
 function montarLink(){
   var sl=salt();
   var l=S.p.map(function(p){var a=byId(S.res[p.id]);return [p.nome,hx(mix(tb({ok:1,a:a.nome,w:a.wish}),fnv(sl+'|'+p.nome+'|'+p.pin)))]});
+  S.sid=sl;
   return 'ag'+hx(mix(tb({s:sl,e:S.ev.nome,d:S.ev.data,v:S.ev.valor,l:l}),SEMENTE));
 }
 function lerLink(h){try{if(!/^ag([0-9a-f]{2})+$/.test(h))return null;var g=fb(mix(unhx(h.slice(2)),SEMENTE));return g&&g.l?g:null}catch(e){return null}}
@@ -270,7 +293,7 @@ function tela(t){
   for(var i=0;i<navBtns.length;i++)navBtns[i].setAttribute('aria-selected',navBtns[i].getAttribute('data-t')===t?'true':'false');
   window.scrollTo(0,0);
 }
-for(var i=0;i<navBtns.length;i++)navBtns[i].onclick=function(){if(liberado)tela(this.getAttribute('data-t'))};
+for(var i=0;i<navBtns.length;i++)navBtns[i].onclick=function(){if(!liberado)return;var t=this.getAttribute('data-t');tela(t);if(t==='rev')carregarAbertos()};
 function irPara(h){try{history.replaceState(null,'',location.pathname+(h?'#'+h:''))}catch(e){location.hash=h}inicio()}
 $('btnSairOrg').onclick=function(){liberado=false;irPara('')};
 
@@ -279,7 +302,7 @@ $('btnOrg').onclick=function(){irPara('organizador')};
 $('lockVoltar').onclick=function(){irPara('')};
 function entrar(){var v=$('lockIn').value;
   if(String(fnv('org|'+v))!==ADM){$('lockErr').textContent='Senha incorreta.';return}
-  liberado=true;$('lockIn').value='';$('lockErr').textContent='';tela(S.res?'rev':'part')}
+  liberado=true;$('lockIn').value='';$('lockErr').textContent='';tela(S.res?'rev':'part');carregarAbertos()}
 $('lockOk').onclick=entrar;onEnter($('lockIn'),entrar);
 
 /* ---------- cadastro ---------- */
@@ -340,13 +363,25 @@ function sortear(){
 }
 $('btnSort').onclick=function(){
   function go(){var m=sortear();if(!m){toast('Restrições demais: não foi possível sortear');return}
-    S.res=m;S.link=montarLink();save();render();toast('Sorteio feito! 🎁');tela('rev')}
+    S.res=m;S.link=montarLink();save();render();toast('Sorteio feito! 🎁');tela('rev');carregarAbertos()}
   if(S.res)ask('Sortear de novo?','O link antigo vai continuar mostrando o sorteio antigo. Você precisará mandar o link novo ao grupo.',go);else go();
 };
-$('btnReset').onclick=function(){ask('Refazer sorteio?','O link já enviado ficará desatualizado.',function(){S.res=null;S.link=null;save();render();tela('sort')})};
+$('btnReset').onclick=function(){ask('Refazer sorteio?','O link já enviado ficará desatualizado.',function(){S.res=null;S.link=null;S.sid=null;save();render();tela('sort')})};
 
 /* ---------- enviar link ---------- */
-function linkAtual(){if(!S.link)S.link=montarLink(),save();return urlBase()+'#'+S.link}
+function linkAtual(){if(!S.link){S.link=montarLink();save()}return urlBase()+'#'+S.link}
+function sidAtual(){if(S.sid)return S.sid;var g=S.link&&lerLink(S.link);return g?g.s:null}
+function carregarAbertos(){
+  if(!S.res){$('abertos').innerHTML='';return}
+  var sid=sidAtual();if(!sid){$('abertos').innerHTML='<li class="empty">Copie a mensagem para gerar o link.</li>';return}
+  $('abertos').innerHTML='<li class="empty">Carregando…</li>';
+  rpc('amigo_oculto_status',{p_sorteio:sid},function(err,lst){
+    if(err){$('abertos').innerHTML='<li class="empty">Sem conexão. Toque em Atualizar.</li>';return}
+    lst=lst||[];
+    $('abertos').innerHTML=S.p.map(function(p,i){var ok=lst.indexOf(p.nome)>=0;return '<li><span class="av" style="background:'+cores[i%cores.length]+'">'+esc(p.nome.charAt(0).toUpperCase())+'</span><span class="who"><b>'+esc(p.nome)+'</b><small>'+(ok?'Já abriu ✓':'Ainda não abriu')+'</small></span></li>'}).join('');
+  });
+}
+$('btnAtualizar').onclick=carregarAbertos;
 function copiar(txt){
   var ta=$('manual');ta.value=txt;ta.hidden=false;
   function fallback(){try{ta.focus();ta.select();ta.setSelectionRange(0,txt.length);var ok=document.execCommand('copy');toast(ok?'Copiado! Cole no grupo':'Selecione e copie o texto da caixa');}catch(e){toast('Selecione e copie o texto da caixa')}}
@@ -360,43 +395,76 @@ $('btnGrupo').onclick=function(){
 $('btnTestar').onclick=function(){liberado=false;irPara(S.link||montarLink())};
 
 /* ---------- participante ---------- */
-var G=null,sel=-1;
+var G=null,sel=-1,vistos=[],aberto=false,travado=false;
 function mostrarGrupo(g){
-  G=g;tela('ver');$('grpBox').hidden=false;$('revBox').hidden=true;
+  G=g;travado=false;tela('ver');$('grpBox').hidden=false;$('revBox').hidden=true;$('expBox').hidden=true;
   $('grpT').textContent=g.e?g.e+': quem é você?':'Quem é você?';
   var info=[];if(g.d)info.push('Amigo oculto em '+fmtData(g.d));if(g.v)info.push('Valor sugerido: '+moeda(g.v));
   $('grpInfo').textContent=info.join(' · ');
-  $('picks').innerHTML=g.l.map(function(x,i){return '<button class="pick" data-i="'+i+'" type="button"><span class="av" style="background:'+cores[i%cores.length]+'">'+esc(String(x[0]).charAt(0).toUpperCase())+'</span>'+esc(x[0])+'</button>'}).join('');
+  desenharNomes();
+  rpc('amigo_oculto_status',{p_sorteio:g.s},function(err,lst){if(!err&&lst){vistos=lst;desenharNomes()}});
 }
+function desenharNomes(){
+  $('picks').innerHTML=G.l.map(function(x,i){var v=vistos.indexOf(x[0])>=0;return '<button class="pick'+(v?' done':'')+'" data-i="'+i+'" type="button"><span class="av" style="background:'+cores[i%cores.length]+'">'+esc(String(x[0]).charAt(0).toUpperCase())+'</span>'+esc(x[0])+'<small>'+(v?'Já abriu 🔒':'Toque para abrir')+'</small></button>'}).join('');
+}
+function expirado(nome){$('grpBox').hidden=true;$('revBox').hidden=true;$('expBox').hidden=false;
+  $('expMsg').textContent='O presente de '+nome+' já foi visualizado e expirou. Ninguém mais pode ver.';window.scrollTo(0,0)}
+$('btnExpVoltar').onclick=function(){if(G)mostrarGrupo(G);else irPara('')};
 $('picks').onclick=function(e){var b=e.target.closest('[data-i]');if(!b)return;sel=+b.getAttribute('data-i');
+  if(vistos.indexOf(G.l[sel][0])>=0){expirado(G.l[sel][0]);return}
   $('pinT').textContent='Olá, '+G.l[sel][0]+'!';$('pinIn').value='';$('pinErr').textContent='';$('pinDlg').hidden=false;$('pinIn').focus()};
 $('pinNo').onclick=function(){$('pinDlg').hidden=true};
 function conferirPin(){var r=abrir(G,sel,$('pinIn').value.replace(/\D/g,''));
   if(!r){$('pinErr').textContent='Senha incorreta. Tente de novo.';return}
-  $('pinDlg').hidden=true;$('pinIn').value='';mostrarResultado(G.l[sel][0],r)}
+  $('pinErr').textContent='Verificando…';$('pinOk').disabled=true;
+  rpc('amigo_oculto_status',{p_sorteio:G.s},function(err,lst){
+    $('pinOk').disabled=false;
+    if(err){$('pinErr').textContent='Sem conexão com a internet. Tente de novo.';return}
+    vistos=lst||[];$('pinDlg').hidden=true;$('pinIn').value='';
+    if(vistos.indexOf(G.l[sel][0])>=0){desenharNomes();expirado(G.l[sel][0]);return}
+    mostrarResultado(G.l[sel][0],r);
+  });
+}
 $('pinOk').onclick=conferirPin;onEnter($('pinIn'),conferirPin);
+var pend=null;
 function mostrarResultado(nome,r){
-  $('grpBox').hidden=true;$('revBox').hidden=false;$('gift').className='gift';$('revOut').hidden=true;$('tapHint').hidden=false;
-  $('revOla').textContent='Olá, '+nome+'! Seu presente está aqui.';
-  $('revNome').textContent=r.a||'';
-  var info=[];if(G.v)info.push('Valor sugerido: '+moeda(G.v));if(G.d)info.push('Amigo oculto em '+fmtData(G.d));
-  $('revInfo').textContent=info.join(' · ');
-  $('revWish').textContent=r.w?'Lista de desejos: '+r.w:'Essa pessoa não deixou lista de desejos. Capriche na criatividade!';
+  pend={nome:nome,r:r};aberto=false;travado=true;
+  $('grpBox').hidden=true;$('expBox').hidden=true;$('revBox').hidden=false;$('gift').className='gift';$('gift').disabled=false;
+  $('revOut').hidden=true;$('tapHint').hidden=false;$('btnHide').hidden=true;
+  $('revOla').textContent='Olá, '+nome+'! Seu presente está aqui. Abra para continuar.';
+  $('revNome').textContent='';$('revWish').textContent='';$('revInfo').textContent='';
   window.scrollTo(0,0);
 }
-$('gift').onclick=function(){$('gift').className='gift open';setTimeout(function(){$('revOut').hidden=false;$('tapHint').hidden=true},350)};
-$('btnHide').onclick=function(){$('revNome').textContent='';$('revWish').textContent='';if(G)mostrarGrupo(G);else irPara('')};
+$('gift').onclick=function(){
+  if(!pend||aberto)return;$('gift').disabled=true;$('tapHint').textContent='Abrindo…';
+  rpc('amigo_oculto_marcar',{p_sorteio:G.s,p_nome:pend.nome},function(err,novo){
+    if(err){$('gift').disabled=false;$('tapHint').textContent='Sem conexão. Toque no presente de novo.';return}
+    if(novo!==true){travado=false;vistos.push(pend.nome);expirado(pend.nome);pend=null;return}
+    aberto=true;vistos.push(pend.nome);var r=pend.r;
+    $('revNome').textContent=r.a||'';
+    var info=[];if(G.v)info.push('Valor sugerido: '+moeda(G.v));if(G.d)info.push('Amigo oculto em '+fmtData(G.d));
+    $('revInfo').textContent=info.join(' · ');
+    $('revWish').textContent=r.w?'Lista de desejos: '+r.w:'Essa pessoa não deixou lista de desejos. Capriche na criatividade!';
+    $('gift').className='gift open';
+    setTimeout(function(){$('revOut').hidden=false;$('tapHint').hidden=true;$('btnHide').hidden=false;travado=false},350);
+  });
+};
+$('btnHide').onclick=function(){if(!aberto)return;pend=null;aberto=false;$('revNome').textContent='';$('revWish').textContent='';if(G)mostrarGrupo(G);else irPara('')};
+window.addEventListener('beforeunload',function(e){if(travado){e.preventDefault();e.returnValue='Abra a caixinha antes de sair.';return e.returnValue}});
+
 $('btnCola').onclick=function(){var v=$('colaLink').value.trim();var h=v.indexOf('#')>=0?v.split('#').pop():v;
   if(!lerLink(h)){$('colaErr').textContent='Link inválido. Copie o link inteiro da mensagem.';return}
   $('colaErr').textContent='';irPara(h)};
 
 /* ---------- início ---------- */
 function inicio(){
+  if(travado){try{history.replaceState(null,'',location.pathname+'#'+(G?lerLinkHash():''))}catch(e){}return}
   var h=location.hash.replace(/^#/,'');
-  var g=lerLink(h);if(g){liberado=false;return mostrarGrupo(g)}
+  var g=lerLink(h);if(g){liberado=false;hashGrupo=h;return mostrarGrupo(g)}
   if(h==='organizador'){if(liberado)return tela(S.res?'rev':'part');$('lockErr').textContent='';tela('lock');return}
   liberado=false;tela('fora');
 }
+var hashGrupo='';function lerLinkHash(){return hashGrupo}
 window.addEventListener('hashchange',inicio);
 render();inicio();
 
@@ -405,7 +473,7 @@ function checarVersao(){
   if(!window.fetch)return;
   fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
     var m=t.match(/var VERSAO='([^']+)'/);
-    if(m&&m[1]!==VERSAO&&$('revBox').hidden&&$('pinDlg').hidden){toast('Nova versão encontrada. Atualizando…');setTimeout(function(){location.reload()},1200)}
+    if(m&&m[1]!==VERSAO&&!travado&&$('revBox').hidden&&$('pinDlg').hidden){toast('Nova versão encontrada. Atualizando…');setTimeout(function(){location.reload()},1200)}
   })['catch'](function(){});
 }
 setTimeout(checarVersao,3000);setInterval(checarVersao,60000);
